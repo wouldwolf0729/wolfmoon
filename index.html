@@ -153,6 +153,42 @@ color:var(--ink);font-weight:900;font-size:1.05rem}
 .priv{background:var(--gold-soft);border:1.5px solid var(--gold);border-radius:14px;padding:13px 16px;margin-top:14px;line-height:1.7;font-weight:700}
 @media(prefers-color-scheme:dark){.priv{color:#ffe9a8}}
 .kv{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.hint-overlay{position:fixed;inset:0;z-index:120;background:rgba(10,13,38,.62);display:flex;
+align-items:center;justify-content:center;padding:14px}
+.hint-sheet{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;
+box-shadow:var(--shadow);width:100%;max-width:700px;max-height:90dvh;overflow-y:auto;padding:16px;
+padding-bottom:max(16px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.hint-head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.hint-head .btn{white-space:nowrap;flex:0 0 auto}
+.hint-head h2{font-size:1.25rem}
+.hint-summary{margin-top:8px;line-height:1.65;color:var(--muted);font-size:.92rem}
+.hint-table{margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.hint-row{display:grid;grid-template-columns:minmax(0,1fr) 42px 52px 52px 56px;gap:6px;align-items:center;
+padding:8px 10px;border-top:1px solid var(--line);background:var(--panel)}
+.hint-row:first-child{border-top:0}
+.hint-row.head{background:var(--panel2);font-weight:900;font-size:.84rem;color:var(--muted);padding:7px 10px}
+.hint-row .num{text-align:center;font-weight:700}
+.hint-row .remain{font-size:1.12rem;font-weight:900;color:var(--gold)}
+.hint-row.zero{opacity:.52;background:var(--panel2)}
+.hint-row.zero .remain{color:var(--muted)}
+.hint-role{display:flex;gap:8px;align-items:flex-start;min-width:0}
+.hint-role .v{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;width:25px;height:25px;
+border-radius:50%;background:#2c3478;color:#fff;font-weight:900;font-size:.85rem;margin-top:1px}
+.hint-role .rn{font-weight:900;line-height:1.35}
+.hint-role .rd{color:var(--muted);font-size:.82rem;line-height:1.5;margin-top:1px}
+.done-tag{display:inline-block;margin-left:6px;border:1px solid var(--line);border-radius:999px;
+padding:0 7px;font-size:.72rem;font-weight:900;color:var(--muted);vertical-align:2px;white-space:nowrap}
+tr.zero-row{opacity:.52}
+.guessgrid button{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+width:54px;height:58px;line-height:1.15}
+.guessgrid button small{font-size:.68rem;font-weight:700;color:var(--muted)}
+.guessgrid button:disabled{opacity:.38;cursor:not-allowed}
+@media(max-width:640px){
+.hint-overlay{padding:8px;align-items:flex-end}
+.hint-sheet{max-height:92dvh;padding:13px}
+.hint-row{grid-template-columns:minmax(0,1fr) 34px 44px 44px 46px;gap:4px;padding:8px 7px}
+.hint-row.head{font-size:.78rem;padding:7px}
+.hint-role .rd{font-size:.78rem}}
 </style>
 </head>
 <body>
@@ -208,7 +244,7 @@ function pickRandom(a){return a[Math.floor(Math.random()*a.length)];}
 var client={mode:null,myName:"",code:"",peer:null,hostConn:null,conns:{},mySeatId:null,
  view:null,error:"",joining:false,solo:false,seenEventId:0,seenNoticeId:0,
  home:{count:4,mode:"single",name:"",code:""},
- ui:{target:null,target2:null,guess:null,pendingKey:""}};
+ ui:{target:null,target2:null,guess:null,pendingKey:"",showHint:false}};
 var host=null,botTimer=null,countdownTimer=null,botToken=0,eventSeq=0,noticeSeq=0,pendingSeq=0,uidSeq=0;
 function log(G,msg){G.log.unshift(msg);if(G.log.length>130)G.log.length=130;}
 function setEvent(G,kind,text){G.lastEvent={id:++eventSeq,kind:kind,text:text};log(G,text);}
@@ -1140,6 +1176,55 @@ function uiPickTarget(seatId){
   sendAction({type:"target",targetId:t1,targetId2:seatId});return;}
  sendAction({type:"target",targetId:seatId});}
 function uiGuess(v){sendAction({type:"guess",value:v});}
+function uiToggleHint(show){client.ui.showHint=!!show;render();}
+/* 角色剩餘張數提示：只用公開資訊與自己的手牌計算，不洩漏他人手牌。
+   剩餘未公開 ＝ 總張數 − 已公開（面前公開牌／淘汰公開手牌／移出場外／結算公開手牌）− 自己手上已知的牌。
+   中央蓋牌、牌庫、備用牌與他人手牌都算在剩餘未公開裡。 */
+function hintCounts(v){
+ var knownMine=v.myHand.slice();
+ if(v.pending&&v.pending.kind==="nightwatch"&&v.pending.seatId===v.mySeatId&&v.pending.cards)
+  knownMine=knownMine.concat(v.pending.cards);
+ return CARD_ORDER.map(function(id){
+  var total=CARDS[id].count,revealed=0,mine=0;
+  v.players.forEach(function(p){
+   p.display.forEach(function(d){if(d===id)revealed++;});
+   if(p.seatId!==v.mySeatId&&p.handPublic)
+    p.handPublic.forEach(function(d){if(d===id)revealed++;});});
+  v.removed.forEach(function(d){if(d===id)revealed++;});
+  knownMine.forEach(function(d){if(d===id)mine++;});
+  return {id:id,total:total,revealed:revealed,mine:mine,
+   remain:Math.max(0,total-revealed-mine)};});}
+function remainingByValue(v){
+ var byVal={};
+ for(var n=0;n<=10;n++)byVal[n]=0;
+ hintCounts(v).forEach(function(r){byVal[CARDS[r.id].v]+=r.remain;});
+ return byVal;}
+function hintModalHTML(v){
+ var rows=hintCounts(v);
+ var sumRemain=0,sumRevealed=0,sumMine=0;
+ rows.forEach(function(r){sumRemain+=r.remain;sumRevealed+=r.revealed;sumMine+=r.mine;});
+ var body=rows.map(function(r){
+  var c=CARDS[r.id],zero=r.remain===0;
+  var tag=zero?'<span class="done-tag">'+(r.revealed>=r.total?'已全部出現':'無剩餘')+'</span>':'';
+  return '<div class="hint-row'+(zero?' zero':'')+'">'+
+   '<div class="hint-role"><span class="v">'+c.v+'</span><span><span class="rn">'+c.name+'</span>'+tag+
+   '<div class="rd">'+c.desc+'</div></span></div>'+
+   '<div class="num">'+r.total+'</div><div class="num">'+r.revealed+'</div>'+
+   '<div class="num">'+r.mine+'</div><div class="num remain">'+r.remain+'</div></div>';}).join("");
+ return '<div class="hint-overlay" role="dialog" aria-modal="true" aria-label="角色提示與剩餘張數" '+
+  'onclick="if(event.target===this)uiToggleHint(false)"><div class="hint-sheet">'+
+  '<div class="hint-head"><div><h2>角色提示・剩餘張數</h2>'+
+  '<div class="hint-summary">尚未公開共 <b>'+sumRemain+'</b> 張・已公開 '+sumRevealed+' 張・你手上 '+sumMine+
+  ' 張。依數值 0–10 排列，剩餘 0 的角色已灰掉，猜數值時可以直接排除。</div></div>'+
+  '<button type="button" class="btn" onclick="uiToggleHint(false)">關閉</button></div>'+
+  '<div class="hint-table"><div class="hint-row head"><div>角色</div><div class="num">總數</div>'+
+  '<div class="num">已公開</div><div class="num">你手上</div><div class="num">剩餘</div></div>'+body+'</div>'+
+  '<p class="note">剩餘未公開＝總張數－已公開（所有人面前公開牌、淘汰公開手牌、移出場外牌）－你手上的牌；'+
+  '包含牌庫、中央蓋牌、備用牌與他人手牌，不會顯示任何人的私密手牌。</p>'+
+  '<button type="button" class="btn primary home-btn" onclick="uiToggleHint(false)">回到對局</button>'+
+  '</div></div>';}
+document.addEventListener("keydown",function(e){
+ if(e.key==="Escape"&&client.ui.showHint)uiToggleHint(false);});
 
 /* ================= 畫面 ================= */
 function sceneSVG(){
@@ -1159,17 +1244,16 @@ function bannerHTML(){
  '<p>村莊裡藏著一隻狼人。每人只握一張秘密手牌——抽牌打出角色能力，或與中央蓋牌交換情報。'+
  '第三張月亮牌翻開時，手持狼人者獲勝；也可能靠吸血鬼、最後存活，或牌庫耗盡時數值最高取勝。3–6 人。</p></div>';}
 function rulesHTML(v){
- var rows=CARD_ORDER.map(function(id){
-  var c=CARDS[id],remain=null;
-  if(v){
-   var used=0;
-   v.players.forEach(function(p){p.display.forEach(function(d){if(d===id)used++;});});
-   v.removed.forEach(function(d){if(d===id)used++;});
-   var mine=v.myHand.filter(function(h){return h===id;}).length;
-   remain=c.count-used-mine;}
-  return '<tr><td><b>'+c.v+'</b></td><td><b>'+c.name+'</b>'+(c.count>1?' ×'+c.count:'')+'</td><td>'+c.desc+'</td>'+
-   (v?'<td style="text-align:center"><b>'+remain+'</b></td>':'')+'</tr>';}).join("");
- return '<details class="rules card"><summary>完整規則與角色提示'+(v?'（含尚未公開張數）':'')+'</summary>'+
+ var counts=v?hintCounts(v):null;
+ var rows=CARD_ORDER.map(function(id,i){
+  var c=CARDS[id],r=counts?counts[i]:null;
+  return '<tr'+(r&&r.remain===0?' class="zero-row"':'')+'><td><b>'+c.v+'</b></td>'+
+   '<td><b>'+c.name+'</b>'+(r&&r.remain===0?'<span class="done-tag">'+
+    (r.revealed>=r.total?'已全部出現':'無剩餘')+'</span>':'')+'</td>'+
+   '<td style="text-align:center"><b>'+c.count+'</b></td><td>'+c.desc+'</td>'+
+   (r?'<td style="text-align:center">'+r.revealed+'</td>'+
+      '<td style="text-align:center"><b>'+r.remain+'</b></td>':'')+'</tr>';}).join("");
+ return '<details class="rules card"><summary>完整規則與角色提示'+(v?'（含剩餘張數）':'')+'</summary>'+
  '<ul>'+
  '<li><b>設置：</b>分開 3 張月亮牌與狼人角色，洗其餘 29 張：2 張蓋著移出（備用牌）、每人 1 張秘密手牌、中央 3 張蓋牌；剩餘分約等高 3 疊——狼人月亮洗入一疊放牌庫底、嘯狼洗入一疊放中層、孤狼蓋在當時牌庫頂、狼人角色洗入最後一疊放最上層。狼人在上層，月亮依序在後出現。</li>'+
  '<li><b>回合二選一：</b>A 抽 1 張（手牌變 2），選 1 張公開打到自己面前並執行效果，留 1 張；B 拿中央 3 張之一看，與手牌二選一保留，另一張蓋回中央原位，不打牌。順時針進行，淘汰者跳過。</li>'+
@@ -1181,9 +1265,10 @@ function rulesHTML(v){
  '<li><b>女巫標記：</b>標記者獲勝時，面前有女巫者共同獲勝（即使已淘汰；以結算時女巫所在面前為準）。</li>'+
  '<li><b>保鑣保護：</b>不能被指定為目標；醉漢重發等群體效果也保護其手牌不被換走（本網頁版裁定）。</li>'+
  '<li><b>長局：</b>每局勝者得 1 枚月亮標記；3–4 人先得 3 枚、5–6 人先得 2 枚獲勝，可多人同達標。</li>'+
- '</ul><div class="tablewrap"><table class="cardtable"><tr><th>數值</th><th>角色</th><th>效果</th>'+
- (v?'<th>尚未公開</th>':'')+'</tr>'+rows+'</table></div>'+
- (v?'<p class="note">「尚未公開」＝總張數扣掉所有人面前公開牌、移出場外牌與你自己的手牌；包含牌庫、中央、備用與他人手牌。</p>':'')+
+ '</ul><div class="tablewrap"><table class="cardtable"><tr><th>數值</th><th>角色</th><th>總張數</th><th>效果</th>'+
+ (v?'<th>已公開</th><th>剩餘未公開</th>':'')+'</tr>'+rows+'</table></div>'+
+ (v?'<p class="note">「剩餘未公開」＝總張數扣掉所有人面前公開牌、淘汰公開手牌、移出場外牌與你自己的手牌；包含牌庫、中央、備用與他人手牌。對局中也可點上方「角色提示・剩餘張數」隨時查看。</p>':
+    '<p class="note">共 30 張角色牌：村民 4 張、保鑣 2 張，其餘角色各 1 張。開局後點「角色提示・剩餘張數」可即時看每個角色還剩幾張未公開。</p>')+
  '</details>';}
 function segHTML(options,current,fn){
  return '<div class="seg">'+options.map(function(o){
@@ -1342,10 +1427,13 @@ function controlsHTML(v){
     esc(p.name)+(sid===v.mySeatId?'（你）':'')+(p.alive?'':'（已淘汰）')+'</button>';});
   if(pd.allowSkip)html+='<button type="button" class="btn" onclick="uiAct({type:\'skip\'})">不發動</button>';
   break;}
- case "guess":
+ case "guess":{
+  var byVal=remainingByValue(v);
   html+='<div class="guessgrid">'+[0,1,2,3,4,5,6,7,8,9,10].map(function(n){
-   return '<button type="button" onclick="uiGuess('+n+')">'+n+'</button>';}).join("")+'</div>';
-  break;
+   var left=byVal[n];
+   return '<button type="button" '+(left===0?'disabled title="此數值的角色已全部出現" ':'')+
+    'onclick="uiGuess('+n+')">'+n+'<small>剩 '+left+' 張</small></button>';}).join("")+'</div>';
+  break;}
  case "spy":
   html+='<button type="button" class="btn primary big" onclick="uiAct({type:\'spyReact\',use:true})">公開間諜反擊！</button>'+
    '<button type="button" class="btn" onclick="uiAct({type:\'spyReact\',use:false})">不反擊</button>';
@@ -1368,7 +1456,8 @@ function renderGame(v){
  '<span>第 '+v.round+' 局・'+(v.settings.mode==="long"?"長局（先得 "+v.threshold+" 枚月亮標記）":"單局")+'</span>'+
  '<span>牌庫 '+v.deckCount+' 張・備用 '+v.reserveCount+' 張</span></div>'+
  '<div class="phase">'+esc(prompt.title)+'</div><div class="instr">'+prompt.instr+'</div>'+
- '<div class="controls">'+controlsHTML(v)+'</div></div>';
+ '<div class="controls"><button type="button" class="btn gold" onclick="uiToggleHint(true)">'+
+ '角色提示・剩餘張數</button>'+controlsHTML(v)+'</div></div>';
  if(client.error)html+='<div class="err">'+esc(client.error)+'</div>';
  if(v.lastEvent){
   var pop=v.lastEvent.id!==client.seenEventId;
@@ -1452,6 +1541,7 @@ function renderGame(v){
  if(v.removed.length)html+='<p class="note">移出場外：'+v.removed.map(cardLabel).join("、")+'</p>';
  html+='</div>';
  html+=logHTML(v)+rulesHTML(v);
+ if(client.ui.showHint)html+=hintModalHTML(v);
  return html;}
 function render(){
  var app=document.getElementById("app");
@@ -1462,9 +1552,15 @@ function render(){
  var codeEl=document.getElementById("codeInput");
  if(codeEl)client.home.code=codeEl.value;
  var v=client.view;
- if(!client.mode||!v){app.innerHTML=renderHome();return;}
- if(v.phase==="lobby"){app.innerHTML=renderLobby(v);return;}
- app.innerHTML=renderGame(v);}
+ var sheet=document.querySelector?document.querySelector(".hint-sheet"):null;
+ var sheetScroll=sheet?sheet.scrollTop:0;
+ if(!client.mode||!v){client.ui.showHint=false;app.innerHTML=renderHome();return;}
+ if(v.phase==="lobby"){client.ui.showHint=false;app.innerHTML=renderLobby(v);return;}
+ app.innerHTML=renderGame(v);
+ /* 對局進行中畫面會重繪，保留提示面板的捲動位置，讀到一半不跳回頂部 */
+ if(sheetScroll&&document.querySelector){
+  var sheet2=document.querySelector(".hint-sheet");
+  if(sheet2)sheet2.scrollTop=sheetScroll;}}
 render();
 </script>
 </body>
