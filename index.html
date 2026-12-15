@@ -61,11 +61,6 @@ border-radius:12px;padding:9px 5px;font-weight:700;min-height:46px}
 .code-input{text-transform:uppercase;letter-spacing:.35em;font-weight:900;text-align:center;font-size:1.3rem}
 details.rules summary{font-weight:900;font-size:1.1rem;cursor:pointer;padding:8px 0;font-family:"Noto Serif TC",serif}
 details.rules ul{margin:8px 0 4px;padding-left:1.25em;line-height:1.75}details.rules li{margin:6px 0}
-.tablewrap{overflow-x:auto}
-table.cardtable{border-collapse:collapse;width:100%;margin:10px 0;font-size:.92rem}
-@media(max-width:640px){table.cardtable{font-size:.84rem}table.cardtable th,table.cardtable td{padding:5px 6px}}
-table.cardtable th,table.cardtable td{border:1px solid var(--line);padding:6px 8px;text-align:left;line-height:1.5}
-table.cardtable th{background:var(--panel2)}
 .actionbar{position:sticky;top:0;z-index:60;background:var(--sticky);border:1px solid var(--line);
 border-radius:16px;box-shadow:var(--shadow);padding:12px 16px;margin-top:6px;backdrop-filter:blur(6px)}
 .roomline{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:.9rem;font-weight:700}
@@ -133,17 +128,62 @@ background:#2c3478;color:#fff;font-weight:900;font-size:.8rem}
 .chip.danger{border-color:var(--red);color:var(--red)}
 .chip.protchip{transform:rotate(-4deg);border-color:var(--green)}
 button.chip{cursor:pointer}
-.handrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
-.bigcard{flex:1 1 180px;max-width:270px;border:2px solid var(--line);border-radius:16px;background:var(--panel2);
-padding:14px;text-align:left;color:var(--ink)}
-.bigcard .v{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;
-background:#2c3478;color:#fff;font-weight:900;font-size:1.25rem}
-.bigcard.hi{border-color:var(--gold)}
-.bigcard.danger{border-color:var(--red)}
-.bigcard h3{font-size:1.2rem;margin:8px 0 4px}
-.bigcard p{margin:0;color:var(--muted);line-height:1.6;font-size:.9rem}
-.bigcard .act{margin-top:11px;font-weight:900;color:var(--gold)}
-button.bigcard:hover{box-shadow:0 0 0 3px var(--gold-soft)}
+.handrow{display:flex;gap:13px;flex-wrap:wrap;margin-top:12px}
+.bigcard{width:176px;border-radius:16px;padding:12px 12px 11px;color:#fff;text-align:left;position:relative;
+border:2.5px solid rgba(255,255,255,.55);box-shadow:0 4px 14px rgba(13,18,51,.4);min-height:238px;
+display:flex;flex-direction:column;font:inherit}
+.bigcard .top{display:flex;align-items:center;gap:8px;padding-right:44px}
+.bigcard .val{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.95);color:#232a5e;
+display:inline-flex;align-items:center;justify-content:center;font-size:1.35rem;font-weight:900;
+font-family:"Noto Serif TC",serif;flex:0 0 auto}
+.bigcard .cname{font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.22rem;letter-spacing:.05em;line-height:1.25}
+.bigcard .cnt{position:absolute;top:10px;right:11px;font-size:.72rem;font-weight:900;color:rgba(255,255,255,.9)}
+.bigcard .icon{align-self:center;margin:9px 0 5px;color:rgba(255,255,255,.96)}
+.bigcard .eff{font-size:.82rem;line-height:1.55;background:rgba(8,10,32,.38);border-radius:9px;padding:7px 9px;margin-top:auto}
+.bigcard .act{margin-top:8px;font-weight:900;color:#ffe1a1;font-size:.9rem}
+.bigcard.danger{border-color:#e9c46a;box-shadow:0 0 0 2px rgba(233,196,106,.65),0 4px 14px rgba(13,18,51,.45)}
+button.bigcard{cursor:pointer}
+button.bigcard:hover{border-color:#e9c46a;box-shadow:0 0 0 3px rgba(233,196,106,.55),0 4px 14px rgba(13,18,51,.4)}
+@media(max-width:480px){.bigcard{width:calc(50% - 7px);min-height:224px;padding:10px}
+.bigcard .cname{font-size:1.05rem}.bigcard .val{width:34px;height:34px;font-size:1.15rem}
+.bigcard .eff{font-size:.78rem}}
+/* 面前公開牌小卡 */
+.minicard{display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:4px 10px 4px 5px;
+color:#fff;font-weight:900;font-size:.88rem;min-height:34px;border:1.5px solid rgba(255,255,255,.5);
+box-shadow:0 2px 7px rgba(13,18,51,.3)}
+.minicard .v{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:50%;
+background:rgba(255,255,255,.95);color:#232a5e;font-weight:900;font-size:.82rem;flex:0 0 auto}
+.minicard .mi{display:inline-flex;color:rgba(255,255,255,.92)}
+.minicard.danger{border-color:#e9c46a}
+.minicard.protchip{transform:rotate(-4deg);border-color:#81c784}
+button.minicard{cursor:pointer;font:inherit}
+button.minicard:hover{box-shadow:0 0 0 3px rgba(233,196,106,.6)}
+/* 卡牌計數表（情書式方格） */
+.countgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:10px}
+.countcell{border:1.5px solid var(--line);border-radius:12px;background:var(--panel2);padding:9px 8px;text-align:center}
+.countcell .cv{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;
+color:#fff;font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.15rem}
+.countcell .cn{font-weight:900;font-size:.92rem;margin-top:4px;line-height:1.3}
+.countcell .cm{color:var(--muted);font-size:.78rem;line-height:1.6;margin-top:2px}
+.countcell .cm b{color:var(--ink)}
+.countcell .mine-tag{display:inline-block;margin-top:3px;border:1.5px solid var(--gold);background:var(--gold-soft);
+color:#6d4c00;border-radius:999px;padding:0 8px;font-size:.72rem;font-weight:900}
+@media(prefers-color-scheme:dark){.countcell .mine-tag{color:#ffe1a1}}
+.countcell.zero{opacity:.42;filter:grayscale(.7)}
+@media(max-width:480px){.countgrid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}}
+/* 規則角色卡片格 */
+.rolegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:10px;margin:12px 0 4px}
+.rolecell{border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel2);
+display:flex;flex-direction:column}
+.rolecell .rhead{display:flex;align-items:center;gap:7px;color:#fff;padding:8px 10px;position:relative}
+.rolecell .rhead .v{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;
+background:rgba(255,255,255,.95);color:#232a5e;font-weight:900;flex:0 0 auto}
+.rolecell .rhead .rn{font-family:"Noto Serif TC",serif;font-weight:900;font-size:1rem}
+.rolecell .rhead .rc{margin-left:auto;font-size:.72rem;font-weight:900;color:rgba(255,255,255,.9);white-space:nowrap}
+.rolecell .rdesc{padding:8px 10px;font-size:.84rem;line-height:1.6;color:var(--ink)}
+.rolecell .rcount{margin-top:auto;padding:6px 10px 9px;font-size:.78rem;font-weight:700;color:var(--muted)}
+.rolecell.zero{opacity:.45;filter:grayscale(.7)}
+@media(max-width:480px){.rolegrid{grid-template-columns:1fr 1fr}.rolecell .rdesc{font-size:.8rem}}
 .guessgrid{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
 .guessgrid button{width:48px;height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel2);
 color:var(--ink);font-weight:900;font-size:1.05rem}
@@ -156,39 +196,21 @@ color:var(--ink);font-weight:900;font-size:1.05rem}
 .hint-overlay{position:fixed;inset:0;z-index:120;background:rgba(10,13,38,.62);display:flex;
 align-items:center;justify-content:center;padding:14px}
 .hint-sheet{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;
-box-shadow:var(--shadow);width:100%;max-width:700px;max-height:90dvh;overflow-y:auto;padding:16px;
+box-shadow:var(--shadow);width:100%;max-width:760px;max-height:90dvh;overflow-y:auto;padding:16px;
 padding-bottom:max(16px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 .hint-head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
 .hint-head .btn{white-space:nowrap;flex:0 0 auto}
 .hint-head h2{font-size:1.25rem}
 .hint-summary{margin-top:8px;line-height:1.65;color:var(--muted);font-size:.92rem}
-.hint-table{margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.hint-row{display:grid;grid-template-columns:minmax(0,1fr) 42px 52px 52px 56px;gap:6px;align-items:center;
-padding:8px 10px;border-top:1px solid var(--line);background:var(--panel)}
-.hint-row:first-child{border-top:0}
-.hint-row.head{background:var(--panel2);font-weight:900;font-size:.84rem;color:var(--muted);padding:7px 10px}
-.hint-row .num{text-align:center;font-weight:700}
-.hint-row .remain{font-size:1.12rem;font-weight:900;color:var(--gold)}
-.hint-row.zero{opacity:.52;background:var(--panel2)}
-.hint-row.zero .remain{color:var(--muted)}
-.hint-role{display:flex;gap:8px;align-items:flex-start;min-width:0}
-.hint-role .v{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;width:25px;height:25px;
-border-radius:50%;background:#2c3478;color:#fff;font-weight:900;font-size:.85rem;margin-top:1px}
-.hint-role .rn{font-weight:900;line-height:1.35}
-.hint-role .rd{color:var(--muted);font-size:.82rem;line-height:1.5;margin-top:1px}
 .done-tag{display:inline-block;margin-left:6px;border:1px solid var(--line);border-radius:999px;
 padding:0 7px;font-size:.72rem;font-weight:900;color:var(--muted);vertical-align:2px;white-space:nowrap}
-tr.zero-row{opacity:.52}
 .guessgrid button{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
 width:54px;height:58px;line-height:1.15}
 .guessgrid button small{font-size:.68rem;font-weight:700;color:var(--muted)}
 .guessgrid button:disabled{opacity:.38;cursor:not-allowed}
 @media(max-width:640px){
 .hint-overlay{padding:8px;align-items:flex-end}
-.hint-sheet{max-height:92dvh;padding:13px}
-.hint-row{grid-template-columns:minmax(0,1fr) 34px 44px 44px 46px;gap:4px;padding:8px 7px}
-.hint-row.head{font-size:.78rem;padding:7px}
-.hint-role .rd{font-size:.78rem}}
+.hint-sheet{max-height:92dvh;padding:13px}}
 </style>
 </head>
 <body>
@@ -227,6 +249,66 @@ var CARDS={
 var CARD_ORDER=["assassin","beggar","villager","servant","drunkard","seer","tax","inquisitor","vampire",
 "girl","merchant","watchman","barkeeper","bodyguard","witch","franken","bounty","traitor","gravedigger",
 "pickpocket","thief","spy","alchemist","schemer","mayor","werewolf"];
+
+/* 每種角色的卡面底色（月夜色系、彼此可區分）與線條圖示 */
+var CARD_STYLE={
+ assassin:["linear-gradient(165deg,#5b4a8a,#2a2148)","#4a3a75"],
+ beggar:["linear-gradient(165deg,#a8842c,#5e4712)","#8a6a1c"],
+ villager:["linear-gradient(165deg,#5b7fa6,#2f4a68)","#476a8f"],
+ servant:["linear-gradient(165deg,#4f8a8b,#27565a)","#3a7374"],
+ drunkard:["linear-gradient(165deg,#c07a2e,#7a4714)","#a3641f"],
+ seer:["linear-gradient(165deg,#6a5acd,#372a7a)","#5546b3"],
+ tax:["linear-gradient(165deg,#4e8a4a,#28512a)","#3c7039"],
+ inquisitor:["linear-gradient(165deg,#a63d4a,#5e1f2b)","#8c303e"],
+ vampire:["linear-gradient(165deg,#7a1f3d,#2b0a18)","#631830"],
+ girl:["linear-gradient(165deg,#c26a8a,#7a3a56)","#a95574"],
+ merchant:["linear-gradient(165deg,#8a7a2e,#524812)","#71621f"],
+ watchman:["linear-gradient(165deg,#2c4a8a,#16264d)","#223c72"],
+ barkeeper:["linear-gradient(165deg,#b05c33,#66301a)","#964a27"],
+ bodyguard:["linear-gradient(165deg,#3a6ea5,#1d3557)","#2e5a8a"],
+ witch:["linear-gradient(165deg,#8338ec,#3d1470)","#6a2ac4"],
+ franken:["linear-gradient(165deg,#5e7a3a,#2f421c)","#4c6530"],
+ bounty:["linear-gradient(165deg,#c25e2e,#74331a)","#a44a24"],
+ traitor:["linear-gradient(165deg,#6b5b73,#362c3d)","#574a60"],
+ gravedigger:["linear-gradient(165deg,#7a5c3e,#42301e)","#654a30"],
+ pickpocket:["linear-gradient(165deg,#9b4a7a,#552544)","#803c64"],
+ thief:["linear-gradient(165deg,#2a7a7a,#14424a)","#1f6363"],
+ spy:["linear-gradient(165deg,#4a4e69,#22223b)","#3a3e57"],
+ alchemist:["linear-gradient(165deg,#2e9e6b,#14543a)","#248257"],
+ schemer:["linear-gradient(165deg,#8a2e6b,#4a163a)","#722457"],
+ mayor:["linear-gradient(165deg,#bc8a25,#6d4c0e)","#9c7118"],
+ werewolf:["linear-gradient(165deg,#232a5e,#05081f)","#1c2140"]};
+function iconSVG(id,size){
+ var s=size||54;
+ var paths={
+ assassin:'<path d="M32 5 L40 13 L21 32 L15 26 Z"/><path d="M12 29 L19 36"/><path d="M15 34 L9 40"/><circle cx="7.5" cy="41.5" r="2.4"/>',
+ beggar:'<path d="M9 20 L13 10 L19 17 L24 8 L29 17 L35 10 L39 20 L37 26 H11 Z"/><path d="M9 33 Q24 44 39 33"/><path d="M13 40 H35"/>',
+ villager:'<path d="M7 24 L24 9 L41 24"/><path d="M13 21 V41 H35 V21"/><path d="M20 41 V30 H28 V41"/><circle cx="24" cy="17" r="2.2"/>',
+ servant:'<path d="M24 6 V12"/><circle cx="24" cy="6" r="2.2"/><path d="M14 33 Q14 14 24 14 Q34 14 34 33"/><path d="M9 37 H39"/><circle cx="24" cy="42" r="2.4"/>',
+ drunkard:'<path d="M11 15 H31 V41 H11 Z"/><path d="M31 20 Q42 21 40 28 Q38 35 31 34"/><path d="M11 22 H31"/><circle cx="17" cy="11" r="3.4"/><circle cx="24" cy="9" r="3.8"/><circle cx="30" cy="11" r="3"/>',
+ seer:'<path d="M5 24 Q24 7 43 24 Q24 41 5 24 Z"/><circle cx="24" cy="24" r="6.5"/><circle cx="24" cy="24" r="1.8" fill="currentColor"/>',
+ tax:'<circle cx="19" cy="21" r="12"/><rect x="15" y="17" width="8" height="8"/><circle cx="34" cy="35" r="7"/><rect x="31.6" y="32.6" width="4.8" height="4.8"/>',
+ inquisitor:'<path d="M24 9 V39"/><circle cx="24" cy="7" r="2.4"/><path d="M9 14 H39"/><path d="M9 14 L4 26 M9 14 L14 26"/><path d="M3 26 Q9 32 15 26"/><path d="M39 14 L34 26 M39 14 L44 26"/><path d="M33 26 Q39 32 45 26"/><path d="M15 43 H33"/>',
+ vampire:'<path d="M7 13 Q24 36 41 13"/><path d="M7 13 Q24 20 41 13"/><path d="M13 17 L16.5 30 L20 19.5"/><path d="M28 19.5 L31.5 30 L35 17"/>',
+ girl:'<path d="M23 24 L9 13 Q5 24 9 35 Z"/><path d="M25 24 L39 13 Q43 24 39 35 Z"/><circle cx="24" cy="24" r="3.4"/><path d="M20 30 L16 42 M28 30 L32 42"/>',
+ merchant:'<path d="M19 15 Q12 23 13 32 Q14 42 24 42 Q34 42 35 32 Q36 23 29 15"/><path d="M18 15 H30"/><path d="M20 15 L17 7 H31 L28 15"/><circle cx="24" cy="31" r="4.6"/>',
+ watchman:'<path d="M17 7 H31"/><path d="M24 7 V13"/><path d="M16 13 H32 L35 39 H13 Z"/><path d="M24 20 Q28.5 26 24 33 Q19.5 26 24 20 Z"/><path d="M12 43 H36"/>',
+ barkeeper:'<path d="M20 5 H28 V15 Q34 19 34 27 V42 H14 V27 Q14 19 20 15 Z"/><path d="M20 11 H28"/><rect x="18.5" y="27" width="11" height="9"/>',
+ bodyguard:'<path d="M24 4 L40 10 V24 Q40 38 24 45 Q8 38 8 24 V10 Z"/><path d="M16 24 L22 30 L33 17"/>',
+ witch:'<path d="M25 4 Q27 16 34 30 L14 30 Q19 17 25 4 Z"/><path d="M5 37 Q24 30 43 37 Q24 44 5 37 Z"/><path d="M15.5 26 Q24 29 32.5 26"/><path d="M38 9 l1.4 3.4 L43 14 l-3.6 1.6 L38 19 l-1.4-3.4 L33 14 l3.6-1.6 Z"/>',
+ franken:'<path d="M14 9 H34 V39 H14 Z"/><path d="M7 24 H14 M34 24 H41"/><circle cx="19.5" cy="20" r="1.8" fill="currentColor"/><circle cx="28.5" cy="20" r="1.8" fill="currentColor"/><path d="M18 33 H30 M21 30.5 V35.5 M27 30.5 V35.5"/><path d="M18 9 V14 M24 9 V14 M30 9 V14"/>',
+ bounty:'<circle cx="24" cy="24" r="14"/><circle cx="24" cy="24" r="7.5"/><circle cx="24" cy="24" r="1.8" fill="currentColor"/><path d="M24 3 V11 M24 37 V45 M3 24 H11 M37 24 H45"/>',
+ traitor:'<path d="M7 15 Q24 7 41 15 Q39 33 24 38 Q9 33 7 15 Z"/><ellipse cx="16.5" cy="20" rx="3.8" ry="2.4"/><ellipse cx="31.5" cy="20" rx="3.8" ry="2.4"/><path d="M26 9 L21 19 L27 25 L22 37"/>',
+ gravedigger:'<path d="M33 5 L20 24"/><path d="M27 5 L35 13"/><path d="M20 24 Q9 27 9 40 Q9 43 12 43 Q24 43 25 30 Z"/><path d="M14 35 Q18 31 22 30"/>',
+ pickpocket:'<path d="M11 12 H37 L34 31 Q24 42 14 31 Z"/><path d="M11 12 Q24 19 37 12"/><circle cx="24" cy="10" r="5.5"/><path d="M21.5 10 h5"/>',
+ thief:'<circle cx="15" cy="15" r="8"/><circle cx="15" cy="15" r="3"/><path d="M21 21 L39 39"/><path d="M32 32 L39 27"/><path d="M37 37 L43 32"/>',
+ spy:'<circle cx="20" cy="20" r="12.5"/><path d="M29.5 29.5 L42 42"/><path d="M12 20 Q20 13 28 20 Q20 27 12 20 Z"/><circle cx="20" cy="20" r="2.4"/>',
+ alchemist:'<path d="M20 5 H28"/><path d="M22 5 V17 Q12 25 12 34 Q12 43 24 43 Q36 43 36 34 Q36 25 26 17 V5"/><path d="M14.5 33 H33.5"/><circle cx="20" cy="38" r="1.7"/><circle cx="27" cy="36" r="1.3"/>',
+ schemer:'<path d="M15 43 H35"/><path d="M18 43 V37 H33 V43"/><path d="M33 37 Q37 25 29 14 L24 7 L21.5 15 Q13 19 11 28 L19 30.5 Q24 32 24.5 37"/><circle cx="24" cy="18" r="1.7" fill="currentColor"/><path d="M15 24 Q19 26 22 25"/>',
+ mayor:'<circle cx="24" cy="11" r="5.5"/><path d="M24 16.5 V25"/><path d="M15 25 H33 L36 39 H12 Z"/><path d="M9 43 H39"/><path d="M24 29 l1.5 3 3.3.4 -2.4 2.2 .6 3.3 -3-1.7 -3 1.7 .6-3.3 -2.4-2.2 3.3-.4 Z"/>',
+ werewolf:'<path d="M11 6 L18 14 Q24 10 30 14 L37 6 L38 21 Q38 34 24 43 Q10 34 10 21 Z"/><path d="M16 22 l4 2 M32 22 l-4 2"/><path d="M18 33 Q24 37 30 33"/><path d="M24 33 V38"/><path d="M41 4 a6 6 0 1 0 3 10 a7.5 7.5 0 1 1 -3-10 Z"/>'};
+ return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 48 48" fill="none" stroke="currentColor" '+
+  'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[id]||"")+'</svg>';}
 var MOONS={moon1:{name:"孤狼",desc:"狼人已潛伏在人群中。抽牌者立即額外回合。"},
  moon2:{name:"嘯狼",desc:"滿月將至。抽牌者立即額外回合。"},
  moon3:{name:"狼人滿月",desc:"滿月升起！手持狼人者立即獲勝；若無人持有，抽牌者額外回合。"}};
@@ -1199,28 +1281,34 @@ function remainingByValue(v){
  for(var n=0;n<=10;n++)byVal[n]=0;
  hintCounts(v).forEach(function(r){byVal[CARDS[r.id].v]+=r.remain;});
  return byVal;}
+function countCellsHTML(v){
+ return hintCounts(v).map(function(r){
+  var c=CARDS[r.id],zero=r.remain===0;
+  return '<div class="countcell'+(zero?' zero':'')+'" title="'+esc(c.desc)+'">'+
+   '<div class="cv" style="background:'+CARD_STYLE[r.id][1]+'">'+c.v+'</div>'+
+   '<div class="cn">'+c.name+'</div>'+
+   '<div class="cm">共 '+r.total+' 張<br>已公開 '+r.revealed+
+   '<br><b>可能剩餘 '+r.remain+'</b></div>'+
+   (r.mine>0?'<span class="mine-tag">你手上 '+r.mine+'</span>':'')+
+   '</div>';}).join("");}
+function countHTML(v){
+ return '<div class="card" id="countTable"><h2>卡牌計數表（30 張）</h2>'+
+ '<p class="note" style="margin-top:0">「可能剩餘」＝總數 − 已公開 − 你的手牌，包含他人手牌、中央蓋牌、牌庫與備用牌。'+
+ '依數值 0–10 排列，可能剩餘 0 的角色已灰掉，猜數值時可以直接排除。</p>'+
+ '<div class="countgrid">'+countCellsHTML(v)+'</div></div>';}
 function hintModalHTML(v){
  var rows=hintCounts(v);
  var sumRemain=0,sumRevealed=0,sumMine=0;
  rows.forEach(function(r){sumRemain+=r.remain;sumRevealed+=r.revealed;sumMine+=r.mine;});
- var body=rows.map(function(r){
-  var c=CARDS[r.id],zero=r.remain===0;
-  var tag=zero?'<span class="done-tag">'+(r.revealed>=r.total?'已全部出現':'無剩餘')+'</span>':'';
-  return '<div class="hint-row'+(zero?' zero':'')+'">'+
-   '<div class="hint-role"><span class="v">'+c.v+'</span><span><span class="rn">'+c.name+'</span>'+tag+
-   '<div class="rd">'+c.desc+'</div></span></div>'+
-   '<div class="num">'+r.total+'</div><div class="num">'+r.revealed+'</div>'+
-   '<div class="num">'+r.mine+'</div><div class="num remain">'+r.remain+'</div></div>';}).join("");
- return '<div class="hint-overlay" role="dialog" aria-modal="true" aria-label="角色提示與剩餘張數" '+
+ return '<div class="hint-overlay" role="dialog" aria-modal="true" aria-label="卡牌計數表" '+
   'onclick="if(event.target===this)uiToggleHint(false)"><div class="hint-sheet">'+
-  '<div class="hint-head"><div><h2>角色提示・剩餘張數</h2>'+
-  '<div class="hint-summary">尚未公開共 <b>'+sumRemain+'</b> 張・已公開 '+sumRevealed+' 張・你手上 '+sumMine+
-  ' 張。依數值 0–10 排列，剩餘 0 的角色已灰掉，猜數值時可以直接排除。</div></div>'+
+  '<div class="hint-head"><div><h2>卡牌計數表（30 張）</h2>'+
+  '<div class="hint-summary">可能剩餘共 <b>'+sumRemain+'</b> 張・已公開 '+sumRevealed+' 張・你手上 '+sumMine+
+  ' 張。可能剩餘 0 的角色已灰掉。</div></div>'+
   '<button type="button" class="btn" onclick="uiToggleHint(false)">關閉</button></div>'+
-  '<div class="hint-table"><div class="hint-row head"><div>角色</div><div class="num">總數</div>'+
-  '<div class="num">已公開</div><div class="num">你手上</div><div class="num">剩餘</div></div>'+body+'</div>'+
-  '<p class="note">剩餘未公開＝總張數－已公開（所有人面前公開牌、淘汰公開手牌、移出場外牌）－你手上的牌；'+
-  '包含牌庫、中央蓋牌、備用牌與他人手牌，不會顯示任何人的私密手牌。</p>'+
+  '<div class="countgrid">'+countCellsHTML(v)+'</div>'+
+  '<p class="note">「可能剩餘」＝總數－已公開（所有人面前公開牌、淘汰公開手牌、移出場外牌）－你的手牌；'+
+  '包含他人手牌、中央蓋牌、牌庫與備用牌，不會顯示任何人的私密手牌。對局畫面手牌下方也常駐同一張計數表。</p>'+
   '<button type="button" class="btn primary home-btn" onclick="uiToggleHint(false)">回到對局</button>'+
   '</div></div>';}
 document.addEventListener("keydown",function(e){
@@ -1245,14 +1333,16 @@ function bannerHTML(){
  '第三張月亮牌翻開時，手持狼人者獲勝；也可能靠吸血鬼、最後存活，或牌庫耗盡時數值最高取勝。3–6 人。</p></div>';}
 function rulesHTML(v){
  var counts=v?hintCounts(v):null;
- var rows=CARD_ORDER.map(function(id,i){
+ var cells=CARD_ORDER.map(function(id,i){
   var c=CARDS[id],r=counts?counts[i]:null;
-  return '<tr'+(r&&r.remain===0?' class="zero-row"':'')+'><td><b>'+c.v+'</b></td>'+
-   '<td><b>'+c.name+'</b>'+(r&&r.remain===0?'<span class="done-tag">'+
-    (r.revealed>=r.total?'已全部出現':'無剩餘')+'</span>':'')+'</td>'+
-   '<td style="text-align:center"><b>'+c.count+'</b></td><td>'+c.desc+'</td>'+
-   (r?'<td style="text-align:center">'+r.revealed+'</td>'+
-      '<td style="text-align:center"><b>'+r.remain+'</b></td>':'')+'</tr>';}).join("");
+  return '<div class="rolecell'+(r&&r.remain===0?' zero':'')+'">'+
+   '<div class="rhead" style="background:'+CARD_STYLE[id][0]+'"><span class="v">'+c.v+'</span>'+
+   '<span class="rn">'+c.name+'</span><span class="mi" style="display:inline-flex;color:rgba(255,255,255,.92)">'+iconSVG(id,24)+'</span>'+
+   '<span class="rc">共 '+c.count+' 張</span></div>'+
+   '<div class="rdesc">'+c.desc+'</div>'+
+   (r?'<div class="rcount">已公開 '+r.revealed+(r.mine>0?'・你手上 '+r.mine:'')+
+     '・<b>可能剩餘 '+r.remain+'</b>'+(r.remain===0?'（'+(r.revealed>=r.total?'已全部出現':'無剩餘')+'）':'')+'</div>':'')+
+   '</div>';}).join("");
  return '<details class="rules card"><summary>完整規則與角色提示'+(v?'（含剩餘張數）':'')+'</summary>'+
  '<ul>'+
  '<li><b>設置：</b>分開 3 張月亮牌與狼人角色，洗其餘 29 張：2 張蓋著移出（備用牌）、每人 1 張秘密手牌、中央 3 張蓋牌；剩餘分約等高 3 疊——狼人月亮洗入一疊放牌庫底、嘯狼洗入一疊放中層、孤狼蓋在當時牌庫頂、狼人角色洗入最後一疊放最上層。狼人在上層，月亮依序在後出現。</li>'+
@@ -1265,10 +1355,9 @@ function rulesHTML(v){
  '<li><b>女巫標記：</b>標記者獲勝時，面前有女巫者共同獲勝（即使已淘汰；以結算時女巫所在面前為準）。</li>'+
  '<li><b>保鑣保護：</b>不能被指定為目標；醉漢重發等群體效果也保護其手牌不被換走（本網頁版裁定）。</li>'+
  '<li><b>長局：</b>每局勝者得 1 枚月亮標記；3–4 人先得 3 枚、5–6 人先得 2 枚獲勝，可多人同達標。</li>'+
- '</ul><div class="tablewrap"><table class="cardtable"><tr><th>數值</th><th>角色</th><th>總張數</th><th>效果</th>'+
- (v?'<th>已公開</th><th>剩餘未公開</th>':'')+'</tr>'+rows+'</table></div>'+
- (v?'<p class="note">「剩餘未公開」＝總張數扣掉所有人面前公開牌、淘汰公開手牌、移出場外牌與你自己的手牌；包含牌庫、中央、備用與他人手牌。對局中也可點上方「角色提示・剩餘張數」隨時查看。</p>':
-    '<p class="note">共 30 張角色牌：村民 4 張、保鑣 2 張，其餘角色各 1 張。開局後點「角色提示・剩餘張數」可即時看每個角色還剩幾張未公開。</p>')+
+ '</ul><div class="rolegrid">'+cells+'</div>'+
+ (v?'<p class="note">「可能剩餘」＝總張數扣掉所有人面前公開牌、淘汰公開手牌、移出場外牌與你自己的手牌；包含牌庫、中央、備用與他人手牌。手牌下方的卡牌計數表也會即時更新。</p>':
+    '<p class="note">共 30 張角色牌：村民 4 張、保鑣 2 張，其餘角色各 1 張。開局後手牌下方有卡牌計數表，可即時看每個角色還剩幾張。</p>')+
  '</details>';}
 function segHTML(options,current,fn){
  return '<div class="seg">'+options.map(function(o){
@@ -1357,15 +1446,21 @@ function logHTML(v){
  v.log.map(function(m){return '<div>'+esc(m)+'</div>';}).join("")+'</div></div>';}
 function chipHTML(id,extra){
  var c=CARDS[id];
- var cls="chip"+(c.v>=7?" hi":"")+((id==="mayor"||id==="werewolf")?" danger":"")+(extra||"");
- return '<span class="'+cls+'"><span class="v">'+c.v+'</span>'+c.name+'</span>';}
+ var cls="minicard"+((id==="mayor"||id==="werewolf")?" danger":"")+(extra||"");
+ return '<span class="'+cls+'" style="background:'+CARD_STYLE[id][0]+'" title="'+esc(c.desc)+'">'+
+  '<span class="v">'+c.v+'</span><span class="mi">'+iconSVG(id,20)+'</span>'+c.name+'</span>';}
 function bigCardHTML(id,onclick,actText){
  var c=CARDS[id];
- var cls="bigcard"+(c.v>=7?" hi":"")+((id==="mayor"||id==="werewolf")?" danger":"");
- var inner='<span class="v">'+c.v+'</span><h3>'+c.name+'</h3><p>'+c.desc+'</p>'+
+ var cls="bigcard"+((id==="mayor"||id==="werewolf")?" danger":"");
+ var inner='<span class="cnt">共 '+c.count+' 張</span>'+
+  '<div class="top"><span class="val">'+c.v+'</span><span class="cname">'+c.name+'</span></div>'+
+  '<div class="icon">'+iconSVG(id,56)+'</div>'+
+  '<div class="eff">'+c.desc+'</div>'+
   (actText?'<div class="act">'+actText+'</div>':'');
- if(onclick)return '<button type="button" class="'+cls+'" onclick="'+onclick+'">'+inner+'</button>';
- return '<div class="'+cls+'">'+inner+'</div>';}
+ var style='style="background:'+CARD_STYLE[id][0]+'"';
+ if(onclick)return '<button type="button" class="'+cls+'" '+style+' onclick="'+onclick+
+  '" aria-label="'+esc(cardLabel(id))+'，共 '+c.count+' 張">'+inner+'</button>';
+ return '<div class="'+cls+'" '+style+'>'+inner+'</div>';}
 function pendingPrompt(v){
  var pd=v.pending;
  var nameOf=function(sid){var p=v.players.filter(function(x){return x.seatId===sid;})[0];return p?p.name:"玩家";};
@@ -1510,6 +1605,7 @@ function renderGame(v){
   if(infos.length)html+='<div class="kv">'+infos.map(function(t){
    return '<span class="chip hi">🔒 '+esc(t)+'</span>';}).join("")+'</div>';}
  html+='</div>';
+ html+=countHTML(v);
  /* 玩家區 */
  html+='<div class="card"><h2>玩家與面前公開牌</h2><div class="pgrid">';
  v.players.forEach(function(p){
@@ -1532,9 +1628,10 @@ function renderGame(v){
       pd.options.some(function(o){return o.seatId===p.seatId&&o.cardId===id;});
      if(graveBtn){
       var opt=pd.options.filter(function(o){return o.seatId===p.seatId&&o.cardId===id;})[0];
-      return '<button type="button" class="chip'+(CARDS[id].v>=7?' hi':'')+
+      return '<button type="button" class="minicard'+((id==="mayor"||id==="werewolf")?' danger':'')+
+       '" style="background:'+CARD_STYLE[id][0]+'" title="'+esc(CARDS[id].desc)+
        '" onclick="uiAct({type:\'gravePick\',targetId:\''+p.seatId+'\',cardIdx:'+opt.cardIdx+'})">'+
-       '<span class="v">'+CARDS[id].v+'</span>'+CARDS[id].name+'（取走）</button>';}
+       '<span class="v">'+CARDS[id].v+'</span><span class="mi">'+iconSVG(id,20)+'</span>'+CARDS[id].name+'（取走）</button>';}
      return chipHTML(id,id==="bodyguard"&&p.protected?" protchip":"");
     }).join(""):'<span class="muted small">面前尚無公開牌</span>')+'</div></div>';});
  html+='</div>';
