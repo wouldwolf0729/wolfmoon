@@ -1187,7 +1187,11 @@ function rulesHTML(v){
  '</details>';}
 function segHTML(options,current,fn){
  return '<div class="seg">'+options.map(function(o){
-  return '<button type="button" class="'+(o[0]===current?'on':'')+'" onclick="'+fn+'('+JSON.stringify(o[0])+')">'+o[1]+'</button>';
+  /* 字串參數要用單引號包住；若用 JSON.stringify 會產生 onclick="fn("long")"
+     雙引號提前結束屬性，點擊完全沒反應（數字參數則不受影響）。 */
+  var arg=(typeof o[0]==="number")?String(o[0]):"'"+String(o[0]).replace(/'/g,"\\'")+"'";
+  var on=(o[0]===current);
+  return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="'+fn+'('+arg+')">'+o[1]+'</button>';
  }).join("")+'</div>';}
 function renderHome(){
  var h=client.home;
