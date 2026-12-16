@@ -159,8 +159,9 @@ background:rgba(255,255,255,.95);color:#232a5e;font-weight:900;font-size:.82rem;
 button.minicard{cursor:pointer;font:inherit}
 button.minicard:hover{box-shadow:0 0 0 3px rgba(233,196,106,.6)}
 /* 卡牌計數表（情書式方格） */
-.countgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:10px}
-.countcell{border:1.5px solid var(--line);border-radius:12px;background:var(--panel2);padding:9px 8px;text-align:center}
+.countgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px;margin-top:10px}
+.countcell{border:1.5px solid var(--line);border-radius:12px;background:var(--panel2);padding:10px 10px 11px;text-align:center;
+display:flex;flex-direction:column;align-items:center;min-width:0}
 .countcell .cv{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;
 color:#fff;font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.15rem}
 .countcell .cn{font-weight:900;font-size:.92rem;margin-top:4px;line-height:1.3}
@@ -169,8 +170,11 @@ color:#fff;font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.15rem}
 .countcell .mine-tag{display:inline-block;margin-top:3px;border:1.5px solid var(--gold);background:var(--gold-soft);
 color:#6d4c00;border-radius:999px;padding:0 8px;font-size:.72rem;font-weight:900}
 @media(prefers-color-scheme:dark){.countcell .mine-tag{color:#ffe1a1}}
-.countcell.zero{opacity:.42;filter:grayscale(.7)}
-@media(max-width:480px){.countgrid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}}
+.countcell .cskill{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);align-self:stretch;
+text-align:left;font-size:.8rem;line-height:1.55;color:var(--ink);overflow-wrap:anywhere;word-break:break-word}
+.countcell.zero{opacity:.6;filter:grayscale(.7)}
+@media(max-width:480px){.countgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.countcell{padding:9px 8px 10px}.countcell .cskill{font-size:.79rem;line-height:1.52}}
 /* 規則角色卡片格 */
 .rolegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:10px;margin:12px 0 4px}
 .rolecell{border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel2);
@@ -1694,11 +1698,12 @@ function countCellsHTML(v){
    '<div class="cm">共 '+r.total+' 張<br>已公開 '+r.revealed+
    '<br><b>可能剩餘 '+r.remain+'</b></div>'+
    (r.mine>0?'<span class="mine-tag">你手上 '+r.mine+'</span>':'')+
+   '<div class="cskill">'+esc(c.desc)+'</div>'+
    '</div>';}).join("");}
 function countHTML(v){
  return '<div class="card" id="countTable"><h2>卡牌計數表（30 張）</h2>'+
  '<p class="note" style="margin-top:0">「可能剩餘」＝總數 − 已公開 − 你的手牌，包含他人手牌、中央蓋牌、牌庫與備用牌。'+
- '依數值 0–10 排列，可能剩餘 0 的角色已灰掉，猜數值時可以直接排除。</p>'+
+ '依數值 0–10 排列，可能剩餘 0 的角色已灰掉，猜數值時可以直接排除。每格下方附該張牌的技能說明。</p>'+
  '<div class="countgrid">'+countCellsHTML(v)+'</div></div>';}
 function hintModalHTML(v){
  var rows=hintCounts(v);
