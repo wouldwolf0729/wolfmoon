@@ -1606,14 +1606,19 @@ function botAct(me){
 function sendAction(a){
  if(client.mode==="host")hostHandleAction(client.mySeatId,a);
  else if(client.hostConn){try{client.hostConn.send({t:"act",action:a});}catch(e){}}}
+function preserveHomeInputs(){
+ var nameEl=document.getElementById("nameInput");
+ if(nameEl)client.home.name=nameEl.value.slice(0,12);
+ var codeEl=document.getElementById("codeInput");
+ if(codeEl)client.home.code=codeEl.value.slice(0,4);}
 function readName(){
- var el=document.getElementById("nameInput");
- var n=el?el.value.trim().slice(0,12):"";
+ preserveHomeInputs();
+ var n=String(client.home.name||"").trim().slice(0,12);
  if(!n)n="村民"+Math.floor(10+Math.random()*90);
  client.home.name=n;return n;}
-function uiHomeCount(n){client.home.count=n;render();}
-function uiHomeMode(m){client.home.mode=m;render();}
-function uiHomeDifficulty(d){client.home.difficulty=d;render();}
+function uiHomeCount(n){preserveHomeInputs();client.home.count=n;render();}
+function uiHomeMode(m){preserveHomeInputs();client.home.mode=m;render();}
+function uiHomeDifficulty(d){preserveHomeInputs();client.home.difficulty=d;render();}
 function uiCreate(){
  hostCreateRoom(readName(),{playerCount:client.home.count,botCount:0,mode:client.home.mode,
   botDifficulty:client.home.difficulty},false);}
@@ -1648,7 +1653,9 @@ function uiJoin(){
   },9000);});
  peer.on("error",function(err){
   if(client.joining){client.joining=false;client.mode=null;
-   client.error="連線失敗（"+(err&&err.type||"未知")+"），請確認房間碼後再試。";render();}});}
+   client.error=(err&&err.type==="peer-unavailable")
+    ?"找不到這個房間，請確認房間碼是否正確、房主頁面是否仍開啟。"
+    :"連線失敗，請確認房間碼與網路後再試。";render();}});}
 function uiLeave(){location.reload();}
 function uiSetting(key,val){
  var s={};s[key]=val;sendAction({type:"settings",settings:s});}
