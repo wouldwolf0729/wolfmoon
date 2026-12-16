@@ -215,7 +215,159 @@ width:54px;height:58px;line-height:1.15}
 @media(max-width:640px){
 .hint-overlay{padding:8px;align-items:flex-end}
 .hint-sheet{max-height:92dvh;padding:13px}}
+
+/* ===== SCOUT 式全版牌桌（月夜主題） ===== */
+.wrap.game-wrap{max-width:none;padding:0 0 44px}
+.table-screen{position:relative;color:#eef0ff;padding:10px 12px 14px;overflow:hidden;
+background:
+ radial-gradient(620px 320px at 88% -12%,rgba(233,196,106,.38),transparent 62%),
+ radial-gradient(2px 2px at 12% 18%,rgba(255,255,255,.85),transparent 60%),
+ radial-gradient(1.6px 1.6px at 32% 8%,rgba(255,255,255,.7),transparent 60%),
+ radial-gradient(2px 2px at 58% 14%,rgba(255,255,255,.8),transparent 60%),
+ radial-gradient(1.6px 1.6px at 74% 30%,rgba(255,255,255,.65),transparent 60%),
+ radial-gradient(1.8px 1.8px at 44% 34%,rgba(255,255,255,.55),transparent 60%),
+ radial-gradient(1.6px 1.6px at 6% 46%,rgba(255,255,255,.6),transparent 60%),
+ repeating-conic-gradient(from -90deg at 50% 125%,rgba(255,255,255,.05) 0 6deg,transparent 6deg 12deg),
+ linear-gradient(165deg,#0d1233 0%,#232a5e 55%,#34275e 130%)}
+.ts-top{display:flex;gap:10px;align-items:stretch;position:relative;z-index:2}
+.ts-round{background:rgba(5,8,31,.92);border:1px solid rgba(233,196,106,.45);border-radius:14px;
+width:88px;flex:0 0 auto;text-align:center;padding:7px 4px 8px;display:flex;flex-direction:column;justify-content:center}
+.ts-round .r-lab{font-size:.74rem;font-weight:900;color:#c6ccff;letter-spacing:.14em}
+.ts-round .r-num{font-family:"Noto Serif TC",serif;font-size:1.7rem;font-weight:900;line-height:1.1;color:#ffe1a1}
+.ts-round .r-mode{font-size:.74rem;font-weight:900;color:#eef0ff}
+.ts-banner{flex:1 1 auto;min-width:0;background:linear-gradient(90deg,rgba(10,14,44,.94),rgba(35,42,94,.86));
+border:1px solid rgba(233,196,106,.4);border-radius:14px;padding:9px 16px 10px}
+.ts-phase{font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.32rem;color:#ffe1a1;line-height:1.3}
+.ts-meta{font-size:.86rem;color:#ccd2f5;line-height:1.55;margin-top:2px}
+.ts-meta b{color:#fff}.ts-meta .roomcode{font-size:1rem}
+.ts-main{display:grid;grid-template-columns:302px minmax(0,1fr) 252px;gap:12px;margin-top:12px;
+align-items:start;position:relative;z-index:2}
+.ts-players{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ts-player{background:rgba(10,14,44,.58);border:1.5px solid rgba(255,255,255,.2);border-radius:14px;padding:8px 10px;min-width:0}
+.ts-player.me{border-color:rgba(233,196,106,.75)}
+.ts-player.turn{border-color:#e9c46a;box-shadow:0 0 0 2px rgba(233,196,106,.55);background:rgba(66,50,10,.5)}
+.ts-player.dead{opacity:.55;filter:grayscale(.65)}
+.ts-prow{display:flex;align-items:center;gap:8px;min-width:0}
+.avatar{width:42px;height:42px;border-radius:50%;border:2.5px solid #fff;flex:0 0 auto;
+display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:1.05rem;color:#fff;
+text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.ts-pinfo{flex:1 1 auto;min-width:0;overflow:hidden}
+.ts-pname{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ts-pmeta{font-size:.76rem;color:#c6ccff;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scorepill{background:#05081f;border:1px solid rgba(233,196,106,.5);border-radius:999px;padding:3px 8px;
+font-weight:900;font-size:.78rem;color:#ffe1a1;white-space:nowrap;flex:0 0 auto}
+.ts-display{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.ts-display .minicard{font-size:.74rem;min-height:27px;padding:2px 8px 2px 4px;border-radius:8px}
+.ts-display .minicard .v{width:18px;height:18px;font-size:.7rem}
+.ts-display .minicard .mi svg{width:15px;height:15px}
+.ts-display .none{font-size:.76rem;color:#a7add6}
+.ts-center{min-width:0;text-align:center;padding:2px 2px 0}
+.bubble{display:inline-block;max-width:100%;background:#fff8e6;color:#232a5e;border:2px solid #e9c46a;
+border-radius:999px;padding:9px 18px;font-weight:900;line-height:1.5;box-shadow:0 3px 12px rgba(5,8,31,.45)}
+.ts-center .priv{text-align:left}
+.center-label{margin-top:14px;font-weight:900;letter-spacing:.2em;color:#ffe1a1;font-size:.86rem}
+.center-cards{display:flex;gap:14px;justify-content:center;margin-top:9px}
+.center-back{width:94px;height:130px;border-radius:12px;font-size:.86rem;box-shadow:0 6px 16px rgba(5,8,31,.5)}
+button.center-back{min-height:130px;transition:transform .15s ease}
+button.center-back:hover{transform:translateY(-5px)}
+@media(prefers-reduced-motion:reduce){button.center-back{transition:none}button.center-back:hover{transform:none}}
+.ts-table-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px;align-items:stretch}
+.ts-box{background:rgba(10,14,44,.58);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:9px 13px}
+.ts-box .b-lab{font-size:.76rem;font-weight:900;color:#c6ccff;letter-spacing:.12em;margin-bottom:6px}
+.ts-box .b-val{font-weight:900;color:#ffe1a1}
+.moonrow{display:flex;gap:8px;justify-content:center}
+.ts-actions{display:flex;flex-direction:column;gap:9px;min-width:0}
+.act-btn{display:flex;gap:10px;align-items:center;text-align:left;width:100%;min-height:58px;
+background:#fff8e6;color:#232a5e;border:2px solid #e9c46a;border-radius:999px;padding:8px 16px 8px 9px;
+box-shadow:0 3px 10px rgba(5,8,31,.4);font:inherit}
+.act-btn:hover{border-color:#fff}
+.act-btn.primary{background:linear-gradient(90deg,#e9c46a,#c9971c);color:#2a1e04;border-color:#ffe1a1}
+.act-btn.danger{background:rgba(10,14,44,.72);color:#ffb3ab;border-color:rgba(255,150,140,.65)}
+.act-btn.sel{background:#ffe9a8;box-shadow:0 0 0 3px #fff}
+.act-btn:disabled{opacity:.55;cursor:not-allowed}
+.act-ico{width:38px;height:38px;border-radius:11px;background:#39418a;color:#fff;flex:0 0 auto;
+display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:1rem}
+.act-btn.primary .act-ico{background:#232a5e;color:#ffe1a1}
+.act-btn.danger .act-ico{background:rgba(183,28,28,.75);color:#fff}
+.act-txt{min-width:0}.act-txt b{display:block;font-size:1rem;line-height:1.3}
+.act-txt small{display:block;font-size:.78rem;color:#5b6285;line-height:1.4}
+.act-btn.primary .act-txt small{color:#5e4712}
+.act-btn.danger .act-txt small{color:#e8a49c}
+.act-note{display:flex;gap:10px;align-items:center;background:rgba(10,14,44,.6);color:#eef0ff;
+border:1.5px dashed rgba(233,196,106,.65);border-radius:999px;padding:8px 16px 8px 9px;min-height:58px}
+.act-note .act-txt small{color:#c6ccff}
+.ts-actions .guessgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:0}
+.ts-actions .guessgrid button{width:auto;height:56px;background:#fff8e6;color:#232a5e;border-color:#e9c46a}
+.ts-actions .guessgrid button small{color:#5b6285}
+.ts-hand{margin-top:12px;position:relative;z-index:2;border-radius:18px;padding:12px 16px 16px;
+background:linear-gradient(180deg,rgba(10,14,44,.9),rgba(20,26,66,.95));
+border:1px solid rgba(233,196,106,.4);box-shadow:0 4px 18px rgba(5,8,31,.45)}
+.ts-hand-head{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
+.ts-hand-head .h-title{font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.15rem;color:#fff}
+.ts-hand .handrow{justify-content:center;margin-top:10px}
+.ts-hand .bigcard{width:156px;min-height:206px}
+.ts-hand .bigcard .icon svg{width:44px;height:44px}
+.ts-hand .kv{justify-content:center}
+.ts-hand .muted{color:#a7add6;text-align:center}
+.below-wrap{max-width:1120px;margin:0 auto;padding:2px 12px 0}
+@media(max-width:980px){
+.ts-main{grid-template-columns:238px minmax(0,1fr) 216px}
+.center-back{width:80px;height:112px}button.center-back{min-height:112px}
+.ts-hand .bigcard{width:146px;min-height:198px}}
+@media(max-width:760px){
+.table-screen{padding:8px 8px 12px}
+.ts-round{width:66px}.ts-round .r-num{font-size:1.35rem}
+.ts-phase{font-size:1.12rem}.ts-meta{font-size:.8rem}
+.ts-main{grid-template-columns:minmax(0,1fr);gap:10px}
+.ts-players{display:grid;grid-template-columns:1fr}
+.ts-actions{display:grid;grid-template-columns:1fr 1fr}
+.ts-actions .guessgrid,.ts-actions .act-note{grid-column:1/-1}
+.center-back{width:86px;height:120px}button.center-back{min-height:120px}
+.ts-hand{padding:11px 10px 14px}
+.ts-hand .bigcard{width:calc(50% - 7px);min-height:200px}}
+@media(max-width:430px){
+.avatar{width:34px;height:34px;font-size:.92rem}
+.scorepill{font-size:.72rem;padding:2px 7px}
+.ts-pname{font-size:.9rem}.ts-pmeta{font-size:.7rem}
+.act-btn{min-height:54px;padding:7px 12px 7px 8px}
+.act-ico{width:32px;height:32px;border-radius:9px;font-size:.9rem}
+.act-txt b{font-size:.92rem}.act-txt small{font-size:.72rem}
+.center-cards{gap:9px}.center-back{width:78px;height:110px}button.center-back{min-height:110px}}
+
+/* 平板橫向（矮螢幕）：壓縮牌桌，主要操作一屏可見 */
+@media(min-width:761px) and (max-height:880px){
+.table-screen{padding:8px 10px 10px}
+.ts-round .r-num{font-size:1.35rem}.ts-banner{padding:7px 14px 8px}
+.ts-phase{font-size:1.14rem}.ts-meta{font-size:.8rem;line-height:1.45}
+.ts-main{margin-top:9px;gap:10px}
+.ts-players{gap:6px;max-height:calc(100dvh - 318px);overflow-y:auto;padding-right:2px}
+.ts-player{padding:6px 9px}
+.avatar{width:34px;height:34px;font-size:.92rem}
+.ts-display{margin-top:4px}
+.ts-display .minicard{min-height:24px;font-size:.7rem}
+.bubble{padding:7px 15px}
+.center-label{margin-top:9px}
+.center-cards{margin-top:7px}
+.center-back{width:76px;height:104px}button.center-back{min-height:104px}
+.ts-table-row{margin-top:10px}
+.ts-actions{gap:7px}
+.act-btn,.act-note{min-height:50px;padding-top:6px;padding-bottom:6px}
+.act-ico{width:33px;height:33px}
+.ts-hand{margin-top:9px;padding:9px 14px 12px}
+.ts-hand .handrow{margin-top:7px}
+.ts-hand .bigcard{width:134px;min-height:172px;padding:9px}
+.ts-hand .bigcard .icon{margin:5px 0 3px}
+.ts-hand .bigcard .icon svg{width:34px;height:34px}
+.ts-hand .bigcard .eff{font-size:.76rem;line-height:1.45}}
+@media(min-width:561px) and (max-width:760px){.ts-players{grid-template-columns:1fr 1fr}}
+
+.ts-hand .bigcard .top{padding-right:42px;gap:6px}
+.ts-hand .bigcard .val{width:34px;height:34px;font-size:1.12rem}
+.ts-hand .bigcard .cname{font-size:.98rem;letter-spacing:.02em}
+.moonslot .moonico{color:#c6ccff}
+.moonslot.on .moonico{color:#ffe9a8}
 </style>
+
 </head>
 <body>
 <div class="wrap" id="app"></div>
@@ -1898,8 +2050,8 @@ function bigCardHTML(id,onclick,actText){
 function pendingPrompt(v){
  var pd=v.pending;
  var nameOf=function(sid){var p=v.players.filter(function(x){return x.seatId===sid;})[0];return p?p.name:"玩家";};
- if(v.phase==="roundEnd")return {title:"第 "+v.round+" 局結束",instr:esc(v.winReason)};
- if(v.phase==="over")return {title:"對局結束",instr:esc(v.winReason)};
+ if(v.phase==="roundEnd")return {title:"第 "+v.round+" 局結束",instr:v.winReason};
+ if(v.phase==="over")return {title:"對局結束",instr:v.winReason};
  if(!pd)return {title:"進行中",instr:"等待下一步…"};
  var mine=pd.seatId===v.mySeatId;
  var who=mine?"你":nameOf(pd.seatId);
@@ -1925,95 +2077,176 @@ function pendingPrompt(v){
  case "servant":return {title:who+"回合結束",instr:mine?"要棄掉面前的僕人，立即額外回合嗎？":"等待 "+who+" 決定是否使用僕人…"};
  }
  return {title:"進行中",instr:""};}
+function actBtn(icon,title,sub,onclick,cls,disabled){
+ return '<button type="button" class="act-btn '+(cls||"")+'" '+(disabled?'disabled ':'')+
+  (onclick?'onclick="'+onclick+'" ':'')+'><span class="act-ico">'+icon+'</span>'+
+  '<span class="act-txt"><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span></button>';}
+function actNote(icon,title,sub){
+ return '<div class="act-note"><span class="act-ico">'+icon+'</span>'+
+  '<span class="act-txt"><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span></div>';}
 function controlsHTML(v){
  var pd=v.pending,isHost=client.mode==="host";
  var html="";
+ var hintBtn=actBtn("提","角色提示・剩餘張數","卡牌計數表（含每張技能）","uiToggleHint(true)");
+ var leaveBtn=actBtn("離","離開","回到首頁","uiLeave()","danger");
+ var abortBtn=isHost?actBtn("中","中止對局","結束本局，回準備室","uiAct({type:'abort'})","danger"):"";
  if(v.phase==="roundEnd"){
-  if(isHost)html+='<button type="button" class="btn primary big" onclick="uiAct({type:\'nextRound\'})">開始下一局</button>';
-  else html+='<span class="muted">等待房主開始下一局…</span>';
-  if(isHost)html+='<button type="button" class="btn danger" onclick="uiAct({type:\'abort\'})">結束對局回準備室</button>';
-  return html;}
+  if(isHost)html+=actBtn("▶","開始下一局","勝者已得月亮標記","uiAct({type:'nextRound'})","primary");
+  else html+=actNote("等","等待房主","房主開始下一局後繼續");
+  if(isHost)html+=actBtn("中","結束對局","回準備室重新設定","uiAct({type:'abort'})","danger");
+  return html+hintBtn+leaveBtn;}
  if(v.phase==="over"){
-  if(isHost)html+='<button type="button" class="btn primary big" onclick="uiAct({type:\'rematch\'})">再來一場</button>'+
-   '<button type="button" class="btn" onclick="uiAct({type:\'abort\'})">回準備室</button>';
-  else html+='<span class="muted">等待房主決定再來一場或回準備室…</span>';
-  return html;}
+  if(isHost)html+=actBtn("▶","再來一場","相同設定重新開局","uiAct({type:'rematch'})","primary")+
+   actBtn("回","回準備室","重新設定人數與模式","uiAct({type:'abort'})");
+  else html+=actNote("等","等待房主","房主決定再來一場或回準備室");
+  return html+hintBtn+leaveBtn;}
  if(!pd||pd.seatId!==v.mySeatId){
-  if(isHost)html+='<button type="button" class="btn danger" onclick="uiAct({type:\'abort\'})">中止對局</button>';
-  return html;}
+  var who="其他玩家";
+  if(pd){var wp=v.players.filter(function(x){return x.seatId===pd.seatId;})[0];if(wp)who=wp.name;}
+  html+=actNote("等","等待 "+esc(who),"輪到你時這裡會出現操作按鈕");
+  return html+hintBtn+abortBtn+leaveBtn;}
  switch(pd.kind){
  case "action":{
   var canA=v.deckCount>0||v.reserveCount>0;
-  html+='<button type="button" class="btn primary big" '+(canA?'':'disabled ')+
-   'onclick="uiAct({type:\'turnAction\',choice:\'A\'})">A 抽一打一'+(v.deckCount===0&&canA?'（抽備用牌）':'')+'</button>'+
-   '<button type="button" class="btn gold big" onclick="uiAct({type:\'turnAction\',choice:\'B\'})">B 與中央換牌</button>';
+  html+=actBtn("抽","A 抽一打一",canA?(v.deckCount===0?"牌庫已空，改抽備用牌":"抽 1 張，選 1 張公開打出"):"牌庫與備用牌都已抽完",
+   "uiAct({type:'turnAction',choice:'A'})","primary",!canA);
+  html+=actBtn("換","B 與中央換牌","拿中央 1 張看，二選一保留",
+   "uiAct({type:'turnAction',choice:'B'})");
   break;}
+ case "play":
+  html+=actNote("打","點下方手牌打出","公開打到面前並執行效果，另一張留作手牌");
+  break;
+ case "centerPick":
+  html+=actNote("拿","點中央蓋牌","拿起 1 張中央牌查看");
+  break;
+ case "centerReturn":
+  html+=actNote("留","點下方手牌保留","另一張蓋回中央原位");
+  break;
+ case "nightwatch":
+  html+=actNote("守","點下方手牌保留","4 張選 1 張，其餘洗混蓋回中央");
+  break;
+ case "gravePick":
+  html+=actNote("取","點玩家面前公開牌","取 1 張（狼人除外）加入手牌，再打 1 張");
+  break;
  case "target":{
   pd.candidates.forEach(function(sid){
    var p=v.players.filter(function(x){return x.seatId===sid;})[0];
    var sel=client.ui.target===sid;
-   html+='<button type="button" class="btn'+(sel?' sel':'')+'" onclick="uiPickTarget(\''+sid+'\')">'+
-    esc(p.name)+(sid===v.mySeatId?'（你）':'')+(p.alive?'':'（已淘汰）')+'</button>';});
-  if(pd.allowSkip)html+='<button type="button" class="btn" onclick="uiAct({type:\'skip\'})">不發動</button>';
+   html+=actBtn(esc(Array.from(p.name)[0]||"?"),esc(p.name)+(sid===v.mySeatId?"（你）":""),
+    (p.alive?"存活":"已淘汰")+"・手牌 "+p.handCount+" 張・面前 "+p.display.length+" 張",
+    "uiPickTarget('"+sid+"')",sel?"sel":"");});
+  if(pd.allowSkip)html+=actBtn("略","不發動","跳過這個效果","uiAct({type:'skip'})");
   break;}
  case "guess":{
   var byVal=remainingByValue(v);
+  html+=actNote("猜","猜對方手牌數值","還剩 "+pd.attemptsLeft+" 次機會，剩 0 張的數值不能選");
   html+='<div class="guessgrid">'+[0,1,2,3,4,5,6,7,8,9,10].map(function(n){
    var left=byVal[n];
    return '<button type="button" '+(left===0?'disabled title="此數值的角色已全部出現" ':'')+
     'onclick="uiGuess('+n+')">'+n+'<small>剩 '+left+' 張</small></button>';}).join("")+'</div>';
   break;}
  case "spy":
-  html+='<button type="button" class="btn primary big" onclick="uiAct({type:\'spyReact\',use:true})">公開間諜反擊！</button>'+
-   '<button type="button" class="btn" onclick="uiAct({type:\'spyReact\',use:false})">不反擊</button>';
+  html+=actBtn("反","公開間諜反擊！","猜測者淘汰，其手牌蓋著交給你","uiAct({type:'spyReact',use:true})","primary");
+  html+=actBtn("略","不反擊","繼續遊戲","uiAct({type:'spyReact',use:false})");
   break;
  case "alchemist":
-  html+='<button type="button" class="btn primary big" onclick="uiAct({type:\'alchemistReact\',use:true})">棄掉煉金術師，免於淘汰</button>'+
-   '<button type="button" class="btn danger" onclick="uiAct({type:\'alchemistReact\',use:false})">接受淘汰</button>';
+  html+=actBtn("煉","棄掉煉金術師","免於淘汰，原手牌公開並抽新手牌","uiAct({type:'alchemistReact',use:true})","primary");
+  html+=actBtn("✕","接受淘汰","手牌公開放面前","uiAct({type:'alchemistReact',use:false})","danger");
   break;
  case "servant":
-  html+='<button type="button" class="btn primary big" onclick="uiAct({type:\'servantUse\',use:true})">棄掉僕人，額外回合</button>'+
-   '<button type="button" class="btn" onclick="uiAct({type:\'servantUse\',use:false})">不用，結束回合</button>';
+  html+=actBtn("僕","棄掉僕人","立即額外回合","uiAct({type:'servantUse',use:true})","primary");
+  html+=actBtn("略","不用，結束回合","僕人留在面前，之後可用","uiAct({type:'servantUse',use:false})");
   break;
  }
- if(isHost)html+='<button type="button" class="btn danger" onclick="uiAct({type:\'abort\'})">中止對局</button>';
- return html;}
+ return html+hintBtn+abortBtn+leaveBtn;}
+function playerSeatHTML(v,p,pd){
+ var isMe=p.seatId===v.mySeatId;
+ var isTurn=v.turnSeatId===p.seatId&&v.phase==="play";
+ var isWinner=v.winners&&v.winners.indexOf(p.seatId)>=0;
+ var pill=v.settings.mode==="long"
+  ?"🌕 "+p.tokens+" / "+v.threshold
+  :"面前 "+p.display.length+" 張";
+ var meta=(p.isBot?"機器人・"+diffLabel(v.settings.botDifficulty)
+   :(p.connected?"已連線":"斷線・機器人託管"))+
+  "・手牌 "+p.handCount+" 張"+
+  (p.handPublic&&p.handPublic.length?"・公開："+p.handPublic.map(cardLabel).join("、"):"");
+ var badges=(isTurn?'<span class="badge turnb">回合中</span>':'')+
+  (!p.alive?'<span class="badge warn">已淘汰</span>':'')+
+  (p.protected?'<span class="badge prot">🛡️ 保護中</span>':'')+
+  (p.witchToken?'<span class="badge">🧙 女巫標記</span>':'')+
+  (isWinner?'<span class="badge turnb">🏆 獲勝</span>':'');
+ var display=p.display.length?p.display.map(function(id){
+   var graveBtn=pd&&pd.kind==="gravePick"&&pd.seatId===v.mySeatId&&
+    pd.options.some(function(o){return o.seatId===p.seatId&&o.cardId===id;});
+   if(graveBtn){
+    var opt=pd.options.filter(function(o){return o.seatId===p.seatId&&o.cardId===id;})[0];
+    return '<button type="button" class="minicard'+((id==="mayor"||id==="werewolf")?' danger':'')+
+     '" style="background:'+CARD_STYLE[id][0]+'" title="'+esc(CARDS[id].desc)+
+     '" onclick="uiAct({type:\'gravePick\',targetId:\''+p.seatId+'\',cardIdx:'+opt.cardIdx+'})">'+
+     '<span class="v">'+CARDS[id].v+'</span><span class="mi">'+iconSVG(id,20)+'</span>'+CARDS[id].name+'（取走）</button>';}
+   return chipHTML(id,id==="bodyguard"&&p.protected?" protchip":"");
+  }).join(""):'';
+ return '<div class="ts-player'+(isMe?' me':'')+(isTurn?' turn':'')+(!p.alive?' dead':'')+'">'+
+  '<div class="ts-prow"><span class="avatar" style="background:'+p.color+'">'+
+  esc(Array.from(p.name)[0]||"?")+'</span>'+
+  '<span class="ts-pinfo"><span class="ts-pname">'+esc(p.name)+(isMe?'（你）':'')+
+  (p.isBot?'（機器人）':'')+'</span>'+badges+
+  '<div class="ts-pmeta" title="'+esc(meta)+'">'+esc(meta)+'</div></span>'+
+  '<span class="scorepill">'+pill+'</span></div>'+
+  (display?'<div class="ts-display">'+display+'</div>':'')+'</div>';}
 function renderGame(v){
  var pd=v.pending,prompt=pendingPrompt(v);
  var me=v.players.filter(function(p){return p.seatId===v.mySeatId;})[0];
- var html='<div class="actionbar"><div class="roomline"><span>房間碼</span><span class="roomcode">'+esc(client.code)+'</span>'+
- '<span>第 '+v.round+' 局・'+(v.settings.mode==="long"?"長局（先得 "+v.threshold+" 枚月亮標記）":"單局")+
- '・機器人難度「'+diffLabel(v.settings.botDifficulty)+'」</span>'+
- '<span>牌庫 '+v.deckCount+' 張・備用 '+v.reserveCount+' 張</span></div>'+
- '<div class="phase">'+esc(prompt.title)+'</div><div class="instr">'+prompt.instr+'</div>'+
- '<div class="controls"><button type="button" class="btn gold" onclick="uiToggleHint(true)">'+
- '角色提示・剩餘張數</button>'+controlsHTML(v)+'</div></div>';
+ var centerPickable=pd&&pd.kind==="centerPick"&&pd.seatId===v.mySeatId;
+ var html='<div class="table-screen">';
+ /* 頂部狀態列 */
+ html+='<div class="ts-top"><div class="ts-round"><span class="r-lab">第</span>'+
+  '<span class="r-num">'+v.round+'</span><span class="r-mode">局・'+
+  (v.settings.mode==="long"?"長局":"單局")+'</span></div>'+
+  '<div class="ts-banner"><div class="ts-phase">'+esc(prompt.title)+'</div>'+
+  '<div class="ts-meta">房間碼 <span class="roomcode">'+esc(client.code)+'</span>・'+
+  v.players.length+' 人・機器人難度「'+diffLabel(v.settings.botDifficulty)+'」・牌庫 <b>'+
+  v.deckCount+'</b> 張・備用 <b>'+v.reserveCount+'</b> 張・月亮牌 <b>'+v.moons.length+' / 3</b><br>'+
+  esc(prompt.instr)+'</div></div></div>';
  if(client.error)html+='<div class="err">'+esc(client.error)+'</div>';
+ /* 主牌桌：左玩家 / 中央 / 右操作 */
+ html+='<div class="ts-main"><aside class="ts-players" aria-label="玩家">';
+ v.players.forEach(function(p){html+=playerSeatHTML(v,p,pd);});
+ html+='</aside><section class="ts-center" aria-label="中央桌面">';
  if(v.lastEvent){
   var pop=v.lastEvent.id!==client.seenEventId;
   client.seenEventId=v.lastEvent.id;
-  html+='<div class="event '+esc(v.lastEvent.kind)+(pop?' pop':'')+'">'+esc(v.lastEvent.text)+'</div>';}
+  html+='<div class="bubble'+(pop?'':'')+'">'+esc(v.lastEvent.text)+'</div>';}
  if(v.myNotice&&v.myNotice.id!==client.seenNoticeId){
   html+='<div class="priv">🔒 私密情報：'+esc(v.myNotice.text)+
    ' <button type="button" class="btn" style="min-height:36px;padding:4px 12px" onclick="client.seenNoticeId='+v.myNotice.id+';render()">知道了</button></div>';}
- /* 中央牌桌 */
- var centerPickable=pd&&pd.kind==="centerPick"&&pd.seatId===v.mySeatId;
- html+='<div class="card table"><div class="trow"><span class="deckchip">牌庫 '+v.deckCount+' 張</span>'+
- '<span class="deckchip">備用牌 '+v.reserveCount+' 張</span>'+
- '<span class="deckchip">中央蓋牌</span>';
+ html+='<div class="center-label">中央蓋牌</div><div class="center-cards">';
  for(var i=0;i<3;i++){
   if(centerPickable)
-   html+='<button type="button" class="cardback" onclick="uiAct({type:\'centerPick\',idx:'+i+'})">中央<br>第 '+(i+1)+' 張</button>';
-  else html+='<span class="cardback">中央<br>第 '+(i+1)+' 張</span>';}
- html+='<span class="deckchip">月亮牌</span>';
+   html+='<button type="button" class="cardback center-back" onclick="uiAct({type:\'centerPick\',idx:'+i+'})">🌙<br>中央<br>第 '+(i+1)+' 張</button>';
+  else html+='<span class="cardback center-back">🌙<br>中央<br>第 '+(i+1)+' 張</span>';}
+ html+='</div><div class="ts-table-row">'+
+  '<div class="ts-box"><div class="b-lab">牌庫 / 備用牌</div>'+
+  '<span class="cardback" style="width:46px;height:62px;min-height:62px">🌙</span> '+
+  '<span class="b-val">牌庫 '+v.deckCount+' 張</span><br><span class="b-val">備用 '+v.reserveCount+' 張</span></div>'+
+  '<div class="ts-box"><div class="b-lab">月亮牌（第三張滿月定勝負）</div><div class="moonrow">';
  ["moon1","moon2","moon3"].forEach(function(m){
   var on=v.moons.indexOf(m)>=0;
-  html+='<span class="moonslot'+(on?' on':'')+'"><span class="moonico">'+(on?'🌕':'🌑')+'</span>'+MOONS[m].name+'</span>';});
- html+='</div></div>';
- /* 我的手牌 / 選牌區 */
- html+='<div class="card"><h2>你的手牌'+(me&&!me.alive?'（已淘汰）':'')+'</h2>';
+  html+='<span class="moonslot'+(on?' on':'')+'"><span class="moonico">'+(on?'🌕':'☾')+'</span>'+MOONS[m].name+'</span>';});
+ html+='</div></div></div>';
+ if(v.removed.length)
+  html+='<p class="note" style="color:#c6ccff">移出場外：'+v.removed.map(cardLabel).join("、")+'</p>';
+ html+='</section><aside class="ts-actions" aria-label="操作">'+controlsHTML(v)+'</aside></div>';
+ /* 底部手牌區 */
+ html+='<div class="ts-hand"><div class="ts-hand-head"><span class="h-title">你的手牌（'+
+  v.myHand.length+' 張）</span>'+
+  (me&&!me.alive?'<span class="badge warn">已淘汰</span>':'<span class="badge prot">存活中</span>')+
+  (me?'<span class="scorepill">'+(v.settings.mode==="long"
+    ?"🌕 月亮標記 "+me.tokens+" / "+v.threshold
+    :"面前公開 "+me.display.length+" 張")+'</span>':'')+
+  '</div>';
  if(pd&&pd.kind==="nightwatch"&&pd.seatId===v.mySeatId){
-  html+='<p class="instr">守夜人：點選 1 張保留，其餘 3 張洗混蓋回中央。</p><div class="handrow">'+
+  html+='<p class="muted">守夜人：點選 1 張保留，其餘 3 張洗混蓋回中央。</p><div class="handrow">'+
    pd.cards.map(function(id,i){return bigCardHTML(id,"uiAct({type:'nightKeep',idx:"+i+"})","保留這張");}).join("")+'</div>';
  }else if(pd&&pd.kind==="play"&&pd.seatId===v.mySeatId){
   html+='<div class="handrow">'+v.myHand.map(function(id,i){
@@ -2024,7 +2257,6 @@ function renderGame(v){
  }else if(v.myHand.length){
   html+='<div class="handrow">'+v.myHand.map(function(id){return bigCardHTML(id,null,"");}).join("")+'</div>';
  }else html+='<p class="muted">目前沒有手牌。</p>';
- /* 私密情報彙整 */
  if(v.myKnow){
   var infos=[];
   Object.keys(v.myKnow.know).forEach(function(sid){
@@ -2039,40 +2271,9 @@ function renderGame(v){
    if(id)infos.push("中央第 "+(i+1)+" 張是「"+cardLabel(id)+"」");});
   if(infos.length)html+='<div class="kv">'+infos.map(function(t){
    return '<span class="chip hi">🔒 '+esc(t)+'</span>';}).join("")+'</div>';}
- html+='</div>';
- html+=countHTML(v);
- /* 玩家區 */
- html+='<div class="card"><h2>玩家與面前公開牌</h2><div class="pgrid">';
- v.players.forEach(function(p){
-  var isTurn=v.turnSeatId===p.seatId&&v.phase==="play";
-  var isWinner=v.winners&&v.winners.indexOf(p.seatId)>=0;
-  html+='<div class="pcard'+(p.seatId===v.mySeatId?' me':'')+(isTurn?' turn':'')+(!p.alive?' dead':'')+'">'+
-   '<div class="phead"><span class="dot" style="background:'+p.color+'"></span><span class="nm">'+esc(p.name)+
-   (p.seatId===v.mySeatId?'（你）':'')+'</span>'+
-   (isTurn?'<span class="badge turnb">回合中</span>':'')+
-   (!p.alive?'<span class="badge warn">已淘汰</span>':'')+
-   (p.protected?'<span class="badge prot">🛡️ 保護中</span>':'')+
-   (p.witchToken?'<span class="badge">🧙 女巫標記</span>':'')+
-   (isWinner?'<span class="badge turnb">🏆 獲勝</span>':'')+'</div>'+
-   '<div class="meta muted small" style="margin-top:5px">'+connHTML(p,v)+
-   (v.settings.mode==="long"?'・月亮標記 '+'🌕'.repeat(p.tokens)+'（'+p.tokens+'／'+v.threshold+'）':'')+
-   '・手牌 '+p.handCount+' 張'+
-   (p.handPublic&&p.handPublic.length?'・手牌公開：'+p.handPublic.map(cardLabel).join("、"):'')+'</div>'+
-   '<div class="chips">'+(p.display.length?p.display.map(function(id){
-     var graveBtn=pd&&pd.kind==="gravePick"&&pd.seatId===v.mySeatId&&
-      pd.options.some(function(o){return o.seatId===p.seatId&&o.cardId===id;});
-     if(graveBtn){
-      var opt=pd.options.filter(function(o){return o.seatId===p.seatId&&o.cardId===id;})[0];
-      return '<button type="button" class="minicard'+((id==="mayor"||id==="werewolf")?' danger':'')+
-       '" style="background:'+CARD_STYLE[id][0]+'" title="'+esc(CARDS[id].desc)+
-       '" onclick="uiAct({type:\'gravePick\',targetId:\''+p.seatId+'\',cardIdx:'+opt.cardIdx+'})">'+
-       '<span class="v">'+CARDS[id].v+'</span><span class="mi">'+iconSVG(id,20)+'</span>'+CARDS[id].name+'（取走）</button>';}
-     return chipHTML(id,id==="bodyguard"&&p.protected?" protchip":"");
-    }).join(""):'<span class="muted small">面前尚無公開牌</span>')+'</div></div>';});
- html+='</div>';
- if(v.removed.length)html+='<p class="note">移出場外：'+v.removed.map(cardLabel).join("、")+'</p>';
- html+='</div>';
- html+=logHTML(v)+rulesHTML(v);
+ html+='</div></div>';
+ /* 牌桌下方：計數表 / 紀錄 / 規則 */
+ html+='<div class="below-wrap">'+countHTML(v)+logHTML(v)+rulesHTML(v)+'</div>';
  if(client.ui.showHint)html+=hintModalHTML(v);
  return html;}
 function render(){
@@ -2086,9 +2287,9 @@ function render(){
  var v=client.view;
  var sheet=document.querySelector?document.querySelector(".hint-sheet"):null;
  var sheetScroll=sheet?sheet.scrollTop:0;
- if(!client.mode||!v){client.ui.showHint=false;app.innerHTML=renderHome();return;}
- if(v.phase==="lobby"){client.ui.showHint=false;app.innerHTML=renderLobby(v);return;}
- app.innerHTML=renderGame(v);
+ if(!client.mode||!v){client.ui.showHint=false;app.className="wrap";app.innerHTML=renderHome();return;}
+ if(v.phase==="lobby"){client.ui.showHint=false;app.className="wrap";app.innerHTML=renderLobby(v);return;}
+ app.className="wrap game-wrap";app.innerHTML=renderGame(v);
  /* 對局進行中畫面會重繪，保留提示面板的捲動位置，讀到一半不跳回頂部 */
  if(sheetScroll&&document.querySelector){
   var sheet2=document.querySelector(".hint-sheet");
