@@ -314,6 +314,16 @@ var MOONS={moon1:{name:"孤狼",desc:"狼人已潛伏在人群中。抽牌者立
  moon3:{name:"狼人滿月",desc:"滿月升起！手持狼人者立即獲勝；若無人持有，抽牌者額外回合。"}};
 var COLORS=["#c9971c","#5b8dd9","#c2436b","#3f9e6b","#8a5fc0","#d97b3f"];
 var BOT_NAMES=["月下村民","守夜人阿福","酒保老陳","先知小梅","獵人阿國","女巫婆婆"];
+var BOT_DIFFS={easy:"簡單",medium:"中等",hard:"困難",expert:"專家"};
+var BOT_DIFF_DESC={
+ easy:"抽打、換牌與猜數值多隨機，常浪費強牌，適合新手熟悉規則。",
+ medium:"會保留高牌、避開市長與狼人自殺，並用基本情報選目標。",
+ hard:"用卡牌計數表剩餘張數推理，保留關鍵牌，依月亮進度調整策略。",
+ expert:"完整計數推理，圍繞狼人、吸血鬼、存活與最高值等勝負條件做最佳決策。"};
+function diffLabel(d){return BOT_DIFFS[d]||BOT_DIFFS.medium;}
+function botDifficulty(G){
+ var d=G&&G.settings?G.settings.botDifficulty:null;
+ return BOT_DIFFS[d]?d:"medium";}
 var PEER_PREFIX="wolfmoon-langyue-";
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -325,7 +335,7 @@ function pickRandom(a){return a[Math.floor(Math.random()*a.length)];}
 
 var client={mode:null,myName:"",code:"",peer:null,hostConn:null,conns:{},mySeatId:null,
  view:null,error:"",joining:false,solo:false,seenEventId:0,seenNoticeId:0,
- home:{count:4,mode:"single",name:"",code:""},
+ home:{count:4,mode:"single",difficulty:"medium",name:"",code:""},
  ui:{target:null,target2:null,guess:null,pendingKey:"",showHint:false}};
 var host=null,botTimer=null,countdownTimer=null,botToken=0,eventSeq=0,noticeSeq=0,pendingSeq=0,uidSeq=0;
 function log(G,msg){G.log.unshift(msg);if(G.log.length>130)G.log.length=130;}
@@ -350,6 +360,7 @@ function makePlayer(seatId,name,isBot){
  know:{},knowVal:{},notKnow:{},centerKnow:[null,null,null]};}
 function normalizeSettings(G,s){
  s.mode=(s.mode==="long")?"long":"single";
+ s.botDifficulty=BOT_DIFFS[s.botDifficulty]?s.botDifficulty:"medium";
  s.playerCount=clamp(Math.round(s.playerCount)||4,3,6);
  if(G)s.playerCount=clamp(Math.max(s.playerCount,humans(G).length),3,6);
  var maxBots=s.playerCount-1;
@@ -468,7 +479,8 @@ function startGame(){
  shuffle(G.players);
  G.players.forEach(function(p){p.tokens=0;});
  G.round=0;G.winners=null;G.winReason="";
- log(G,"對局開始！"+G.players.length+" 人・"+(G.settings.mode==="long"?"長局（先得 "+thresholdFor(G)+" 枚月亮標記）":"單局")+"。");
+ log(G,"對局開始！"+G.players.length+" 人・"+(G.settings.mode==="long"?"長局（先得 "+thresholdFor(G)+" 枚月亮標記）":"單局")+
+  "・機器人難度「"+diffLabel(botDifficulty(G))+"」。");
  startRound(Math.floor(Math.random()*G.players.length));}
 function buildRoundDeck(G){
  var pool=[];
@@ -712,6 +724,7 @@ function doCenterReturn(actor,keepIdx){
  var returned=actor.hand[1-keepIdx];
  actor.hand=[kept];
  G.center[pd.slot]=returned;
+ invalidateKnow(G,actor.seatId,actor.seatId); /* 換牌後他人對其手牌的舊情報失效 */
  actor.centerKnow[pd.slot]=returned.id;
  G.players.forEach(function(p){if(p.seatId!==actor.seatId)p.centerKnow[pd.slot]=null;});
  notice(actor,"你保留「"+cardLabel(kept.id)+"」，把「"+cardLabel(returned.id)+"」蓋回中央第 "+(pd.slot+1)+" 格。");
@@ -724,6 +737,13 @@ function doPlayCard(actor,idx){
  var kept=actor.hand[0];
  actor.display.push(card);
  log(G,actor.name+" 打出「"+cardLabel(card.id)+"」。");
+ /* 更新他人情報：若先前已知其手牌且打出的不是那張，留下的就是已知牌；
+    若打出的正是已知牌（或同數值），留下的牌未知，清除舊情報。 */
+ G.players.forEach(function(p){
+  if(p.seatId===actor.seatId)return;
+  if(p.know[actor.seatId]&&p.know[actor.seatId]===card.id)delete p.know[actor.seatId];
+  if(!p.know[actor.seatId]&&p.knowVal[actor.seatId]!=null&&
+   p.knowVal[actor.seatId]===CARDS[card.id].v)delete p.knowVal[actor.seatId];});
  /* 掘墓人取來的牌若被保留，所有人都知道他的手牌 */
  if(pd&&pd.graveTakenUid&&kept&&kept.u===pd.graveTakenUid){
   G.players.forEach(function(p){p.know[actor.seatId]=kept.id;delete p.knowVal[actor.seatId];});}
@@ -945,7 +965,8 @@ function nightwatchResolve(actor,keepIdx){
  var kept=pd.cards[keepIdx];
  var rest=pd.cards.filter(function(c,i){return i!==keepIdx;});
  actor.hand=[kept];G.center=shuffle(rest);
- actor.centerKnow=[null,null,null];
+ G.players.forEach(function(p){p.centerKnow=[null,null,null];}); /* 中央洗混，所有人的中央情報失效 */
+ invalidateKnow(G,actor.seatId,actor.seatId);
  notice(actor,"守夜人：你保留「"+cardLabel(kept.id)+"」，其餘 3 張洗混蓋回中央。");
  log(G,"🌃 "+actor.name+" 用守夜人查看中央 3 張並保留 1 張，其餘蓋回中央。");
  G.pending=null;endAction();}
@@ -965,12 +986,15 @@ function hostHandleAction(seatId,a){
  var G=host;if(!G)return;
  var me=playerById(G,seatId);if(!me)return;
  var isHost=(seatId===client.mySeatId);
- if(a.type==="settings"&&isHost&&G.phase==="lobby"&&G.step==="settings"){
+ if(a.type==="settings"&&isHost&&G.phase==="lobby"&&
+  (G.step==="settings"||(a.settings&&Object.keys(a.settings).length===1&&a.settings.botDifficulty))){
+  /* 準備階段房主也可改機器人難度，改完重置全員準備（resetReady 也會取消倒數） */
   G.settings=normalizeSettings(G,Object.assign({},G.settings,a.settings||{}));
   resetReady(G);broadcast();return;}
  if(a.type==="confirmSettings"&&isHost&&G.phase==="lobby"){
   G.step="ready";resetReady(G);log(G,"房主確認設定："+G.settings.playerCount+" 人・"+
-   (G.settings.mode==="long"?"長局":"單局")+"・機器人補位 "+G.settings.botCount+" 位。請全員準備。");
+   (G.settings.mode==="long"?"長局":"單局")+"・機器人補位 "+G.settings.botCount+" 位・機器人難度「"+
+   diffLabel(botDifficulty(G))+"」。請全員準備。");
   broadcast();maybeCountdown();return;}
  if(a.type==="backSettings"&&isHost&&G.phase==="lobby"){
   G.step="settings";resetReady(G);broadcast();return;}
@@ -1058,7 +1082,11 @@ function scheduleBots(){
   if(!p||!botLike(p))return;
   botAct(p);
  },650+Math.random()*550);}
-function unseenCounts(G,me){
+/* 機器人推理只用合法資訊：自己的手牌、面前公開牌、移出場外牌、
+   自己透過效果得知的情報（know/knowVal/notKnow/centerKnow）與公開進度，
+   絕不讀取他人秘密手牌。 */
+function isSmart(level){return level==="hard"||level==="expert";}
+function unseenCounts(G,me,level){
  var counts={};
  CARD_ORDER.forEach(function(id){counts[id]=CARDS[id].count;});
  G.players.forEach(function(p){p.display.forEach(function(c){counts[c.id]--;});});
@@ -1066,82 +1094,436 @@ function unseenCounts(G,me){
  me.hand.forEach(function(c){counts[c.id]--;});
  Object.keys(me.know).forEach(function(sid){
   if(me.know[sid]&&counts[me.know[sid]]>0)counts[me.know[sid]]--;});
+ if(isSmart(level))me.centerKnow.forEach(function(id){
+  if(id&&counts[id]>0)counts[id]--;});
  return counts;}
-function valueProbs(G,me,target){
- var counts=unseenCounts(G,me),probs={};
+function valueProbs(G,me,target,level){
+ var counts=unseenCounts(G,me,level),probs={};
  for(var v=0;v<=10;v++)probs[v]=0;
  CARD_ORDER.forEach(function(id){probs[CARDS[id].v]+=Math.max(0,counts[id]);});
+ if(level==="expert"){
+  /* 狼人只在牌庫上層：孤狼翻開前多半還在牌庫，翻開後必已進入流通（手牌/中央） */
+  probs[10]*=(G.moons.length>=1?2.2:0.45);}
  (me.notKnow[target.seatId]||[]).forEach(function(v){probs[v]=0;});
  if(me.know[target.seatId]){
   for(var v2=0;v2<=10;v2++)probs[v2]=(v2===CARDS[me.know[target.seatId]].v)?99:0;}
  else if(me.knowVal[target.seatId]!=null){
   for(var v3=0;v3<=10;v3++)probs[v3]=(v3===me.knowVal[target.seatId])?99:0;}
  return probs;}
-function bestGuess(G,me,target,exclude){
- var probs=valueProbs(G,me,target),best=-1,bestV=0;
+function probOfValues(G,me,target,values,level){
+ var probs=valueProbs(G,me,target,level),sum=0,hit=0;
+ for(var v=0;v<=10;v++){sum+=probs[v];if(values.indexOf(v)>=0)hit+=probs[v];}
+ return sum?hit/sum:0;}
+function probOfCard(G,me,target,id,level){
+ if(me.know[target.seatId])return me.know[target.seatId]===id?1:0;
+ if((me.notKnow[target.seatId]||[]).indexOf(CARDS[id].v)>=0)return 0;
+ var counts=unseenCounts(G,me,level),sum=0;
+ CARD_ORDER.forEach(function(cid){sum+=Math.max(0,counts[cid]);});
+ return sum?Math.max(0,counts[id])/sum:0;}
+function bestGuess(G,me,target,exclude,level){
+ var probs=valueProbs(G,me,target,level),best=-1,bestV=0;
  for(var v=0;v<=10;v++){
   if(exclude&&exclude.indexOf(v)>=0)continue;
-  var score=probs[v]+Math.random()*0.6;
+  /* 中等帶隨機誤差；困難/專家精確挑剩餘張數最多的數值（同分偏高值，先除威脅） */
+  var score=probs[v]+(isSmart(level)?v*0.01:Math.random()*0.6);
   if(score>best){best=score;bestV=v;}}
  return bestV;}
-function likelyValue(G,me,target){
- var probs=valueProbs(G,me,target),sum=0,acc=0;
+function likelyValue(G,me,target,level){
+ var probs=valueProbs(G,me,target,level),sum=0,acc=0;
  for(var v=0;v<=10;v++){sum+=probs[v];acc+=probs[v]*v;}
  return sum?acc/sum:4;}
-function keepScore(G,me,id){
+function threatScore(G,me,p,level){
+ var s=p.tokens*2+displayCountHi(p)*1.5+likelyValue(G,me,p,level)*0.35;
+ if(displayHas(p,"merchant"))s+=1;
+ if(displayHas(p,"alchemist"))s+=0.7;
+ if(displayHas(p,"servant"))s+=0.5;
+ if(me.know[p.seatId]==="werewolf"&&G.moons.length>=2)s+=20;
+ if(me.know[p.seatId]==="vampire"&&displayCountHi(p)>=2)s+=20;
+ return s;}
+function finalValueIf(G,me,id){
+ if(id==="franken"){
+  if(!me.display.length)return 0;
+  var vals=me.display.map(function(c){return CARDS[c.id].v;});
+  return Math.min.apply(null,vals)+Math.max.apply(null,vals);}
+ if(id==="beggar")return 0;
+ return CARDS[id].v+(displayHas(me,"merchant")?2:0);}
+function someoneLikelyHigh(G,me,level){
+ return G.players.some(function(p){
+  if(!p.alive||p.seatId===me.seatId)return false;
+  if(me.know[p.seatId]&&CARDS[me.know[p.seatId]].v>=8)return true;
+  if(me.knowVal[p.seatId]!=null&&me.knowVal[p.seatId]>=8)return true;
+  var lv=likelyValue(G,me,p,level)+(displayHas(p,"merchant")?2:0);
+  return lv>=7.4;});}
+function keepScore(G,me,id,level){
  var v=CARDS[id].v;
- if(id==="werewolf")return 100;
- if(id==="mayor")return G.moons.length>=2?4:8.2;
- if(id==="vampire"&&displayCountHi(me)>=2)return 95;
- if(id==="traitor"&&G.moons.length>=2)return 9;
- if(id==="beggar"&&G.deck.length<=5)return 7.5;
- if(id==="spy")return 7.4;
- if(id==="schemer")return 8;
- if(id==="alchemist")return 8;
- return v+Math.random()*0.4;}
+ if(!isSmart(level)){
+  if(id==="werewolf")return 100;
+  if(id==="mayor")return G.moons.length>=2?4:8.2;
+  if(id==="vampire"&&displayCountHi(me)>=2)return 95;
+  if(id==="traitor"&&G.moons.length>=2)return 9;
+  if(id==="beggar"&&G.deck.length<=5)return 7.5;
+  if(id==="spy")return 7.4;
+  if(id==="schemer")return 8;
+  if(id==="alchemist")return 8;
+  return v+Math.random()*0.4;}
+ var expert=level==="expert",hi=displayCountHi(me),deck=G.deck.length;
+ if(id==="werewolf")return G.moons.length>=2?100:(expert?92:96);
+ if(id==="mayor")return (expert&&deck<=1)?8.8:(deck<=2?6.5:4.2);
+ if(id==="vampire")return hi>=2?95:(hi===1?(expert?9.2:8.6):3.4);
+ if(id==="traitor")return G.moons.length>=2?9.5:(G.moons.length===1?6.5:5.2);
+ if(id==="beggar"){
+  if(deck<=5)return someoneLikelyHigh(G,me,level)?(expert?9.4:8.4):4.2;
+  return 3.4;}
+ if(id==="spy")return 7.6;
+ if(id==="schemer")return 8.2;
+ if(id==="alchemist")return 8.1;
+ if(id==="merchant")return displayHas(me,"merchant")?5:4.2;
+ if(id==="franken"){
+  var fv=finalValueIf(G,me,id);
+  return deck<=5?Math.max(3,fv):Math.max(3.2,fv*0.8);}
+ if(id==="servant")return 4.4;
+ if(id==="bodyguard")return 5.4;
+ if(id==="assassin"){
+  var known=G.players.some(function(p){
+   return p.alive&&p.seatId!==me.seatId&&!p.protected&&me.know[p.seatId];});
+  return known?9.2:5.4;}
+ if(id==="villager"){
+  var known2=G.players.some(function(p){
+   return p.alive&&p.seatId!==me.seatId&&!p.protected&&me.know[p.seatId];});
+  return known2?7.4:3.6;}
+ if(id==="thief")return 7.1;
+ if(id==="bounty")return 6.7;
+ if(id==="gravedigger")return 6.3;
+ if(id==="pickpocket")return 6.1;
+ if(id==="watchman")return 5.7;
+ if(id==="seer")return deck>6?4.6:3.4;
+ if(id==="witch")return G.players.some(function(p){return !p.alive;})?6.4:3.1;
+ if(expert&&deck<=2){
+  /* 終盤以最終值為主，效果牌貶值（關鍵牌已在上方處理） */
+  return Math.max(v*0.55,finalValueIf(G,me,id));}
+ return v+0.15;}
+function effectScore(G,me,id,keptId,level){
+ var expert=level==="expert",hi=displayCountHi(me);
+ var cands=targetCandidates(G,me,id).map(function(sid){return playerById(G,sid);});
+ var keptV=keptId?CARDS[keptId].v:0;
+ switch(id){
+ case "vampire":return hi>=2?100:(hi===1?-9:-6); /* 未達條件別浪費吸血鬼 */
+ case "mayor":case "werewolf":return -100;
+ case "spy":return -3;case "schemer":return -3;
+ case "traitor":return G.moons.length>=2?-9:-3;
+ case "beggar":return G.deck.length<=5?-8:-3;
+ case "franken":return G.deck.length<=5?-6:-2;
+ case "merchant":return 6;
+ case "servant":return 5;
+ case "alchemist":return 7;
+ case "bodyguard":
+  return 3+(keptId==="werewolf"||keptId==="mayor"||keptV>=8?4:0)+
+   (keptId==="vampire"&&hi>=1?3:0);
+ case "assassin":case "villager":{
+  if(!cands.length)return -4;
+  var best=0;
+  cands.forEach(function(p){
+   var probs=valueProbs(G,me,p,level),sum=0,mx=0;
+   for(var v=0;v<=10;v++){sum+=probs[v];mx=Math.max(mx,probs[v]);}
+   best=Math.max(best,sum?mx/sum:0);});
+  return (id==="assassin"?7:5)+best*(expert?16:12);}
+ case "seer":{
+  var unknown=cands.filter(function(p){return !me.know[p.seatId];}).length;
+  return unknown?2.5+unknown:0.5;}
+ case "tax":case "inquisitor":{
+  if(!cands.length)return -4;
+  var vals=id==="tax"?[0,1]:[9,10],bestHit=0;
+  cands.forEach(function(p){
+   bestHit=Math.max(bestHit,probOfValues(G,me,p,vals,level));});
+  return 1+bestHit*14;}
+ case "bounty":{
+  if(!cands.length)return -4;
+  var bestB=-99;
+  cands.forEach(function(p){
+   var sc=probOfValues(G,me,p,[9,10],level)*18+likelyValue(G,me,p,level)*0.7;
+   if(displayCountHi(p)>=2)sc-=probOfCard(G,me,p,"vampire",level)*40;
+   bestB=Math.max(bestB,sc);});
+  return 2+bestB;}
+ case "thief":{
+  if(!cands.length)return -4;
+  if(keptId==="mayor")return 11; /* 把市長塞給別人 */
+  if(keptId==="werewolf")return G.moons.length>=2?-14:-6;
+  var bestL=Math.max.apply(null,cands.map(function(p){
+   return likelyValue(G,me,p,level)-probOfValues(G,me,p,[9],level)*6;}));
+  return 2+bestL-keptV*0.55;}
+ case "pickpocket":{
+  if(keptId==="werewolf"&&G.moons.length>=2)return -8;
+  return keptV<=3?6.5:3.5;}
+ case "drunkard":{
+  if(keptId==="werewolf"&&G.moons.length>=2)return -15;
+  if(keptId==="mayor")return 7;
+  if(keptV>=8)return -6;
+  var wolfKnown=G.players.some(function(p){
+   return p.alive&&p.seatId!==me.seatId&&me.know[p.seatId]==="werewolf";});
+  return 3+(wolfKnown&&G.moons.length>=2?8:0)+(keptV<=2?2:0);}
+ case "barkeeper":case "girl":{
+  if(!cands.length)return -4;
+  var bestD=-99;
+  cands.forEach(function(p){
+   var probs=valueProbs(G,me,p,level),sum=0,win=0,lose=0;
+   for(var v=0;v<=10;v++){sum+=probs[v];
+    if(id==="barkeeper"){if(v<keptV)win+=probs[v];else if(v>keptV)lose+=probs[v];}
+    else{if(v>keptV)win+=probs[v];else if(v<keptV)lose+=probs[v];}}
+   if(sum)bestD=Math.max(bestD,(win-lose)/sum);});
+  return bestD*14;}
+ case "witch":
+  return cands.length&&drawAvailable(G)?6:-4;
+ case "watchman":return 5.5;
+ case "gravedigger":{
+  var bestG=0;
+  G.players.forEach(function(p){
+   if(p.seatId!==me.seatId&&p.protected)return;
+   p.display.forEach(function(c){
+    if(c.id!=="werewolf")bestG=Math.max(bestG,keepScore(G,me,c.id,level));});});
+  return bestG?1+bestG*0.55:-4;}
+ }
+ return CARDS[id].v*0.4;}
+function smartPlayIdx(G,me,level){
+ var id0=me.hand[0].id,id1=me.hand[1].id;
+ var danger0=id0==="mayor"||id0==="werewolf";
+ var danger1=id1==="mayor"||id1==="werewolf";
+ if(danger0&&danger1)return id0==="mayor"?0:1;
+ if(danger0)return 1;
+ if(danger1)return 0;
+ var total0=keepScore(G,me,id1,level)*1.7+effectScore(G,me,id0,id1,level);
+ var total1=keepScore(G,me,id0,level)*1.7+effectScore(G,me,id1,id0,level);
+ return total0>=total1?0:1;}
+function smartActionChoice(G,me,level){
+ var expert=level==="expert",handId=me.hand[0].id,v=CARDS[handId].v;
+ var hi=displayCountHi(me),deck=G.deck.length;
+ if(!drawAvailable(G))return "B";
+ if(G.bStreak>=6)return "A"; /* 防拖局 */
+ if(handId==="vampire"&&hi>=2)return "A"; /* 抽牌後打出吸血鬼獲勝 */
+ if(handId==="vampire"&&hi===1)return "A"; /* 抽高牌打到面前湊條件，保留吸血鬼 */
+ if(handId==="werewolf"&&G.moons.length>=2)return "A"; /* 拚抽到狼人滿月 */
+ if(handId==="traitor"&&G.moons.length>=2)return "A";
+ var knownWolf=G.players.filter(function(p){
+  return p.alive&&p.seatId!==me.seatId&&me.know[p.seatId]==="werewolf";})[0];
+ var killCards=["assassin","villager","bounty","thief","pickpocket"];
+ if(G.moons.length>=2&&knownWolf&&killCards.indexOf(handId)<0)return "B";
+ if(expert&&G.moons.length>=2&&deck<=5&&handId!=="werewolf"&&handId!=="traitor"&&
+  killCards.indexOf(handId)<0){
+  var wolfProb=0;
+  G.players.forEach(function(p){
+   if(p.alive&&p.seatId!==me.seatId)
+    wolfProb=Math.max(wolfProb,probOfValues(G,me,p,[10],level));});
+  if(wolfProb>0.22)return "B"; /* 避免自己抽出滿月讓狼人獲勝，先去中央找解牌 */}
+ if(handId==="mayor"){
+  if(expert&&deck<=1)return "A"; /* 終盤保留市長 9 拚最高值 */
+  return "B";} /* 把市長換進中央 */
+ var centerBest=-99;
+ me.centerKnow.forEach(function(id){
+  if(id&&id!=="mayor")centerBest=Math.max(centerBest,keepScore(G,me,id,level));});
+ if(centerBest>keepScore(G,me,handId,level)+(expert?1.2:2))return "B";
+ if(handId==="beggar"&&deck<=4&&someoneLikelyHigh(G,me,level))return "B";
+ if(deck<=(expert?3:2)&&finalValueIf(G,me,handId)>=(expert?9:8))return "B";
+ var strong=["assassin","seer","watchman","gravedigger","thief","bounty",
+  "bodyguard","merchant","servant","alchemist","witch","pickpocket","drunkard"];
+ if(strong.indexOf(handId)>=0)return "A";
+ if(v<=2){
+  var centerAllLow=me.centerKnow.every(function(id){
+   return id&&(id==="mayor"||CARDS[id].v<=2);});
+  if(centerAllLow)return "A";
+  return deck<=3?"A":"B";}
+ if(v===3&&deck>5&&!expert&&Math.random()<0.3)return "B";
+ if(v===3&&deck>5&&expert)return "B";
+ return "A";}
+function smartTarget(G,me,pd,level){
+ var expert=level==="expert",effect=pd.effect;
+ var cands=pd.candidates.map(function(sid){return playerById(G,sid);});
+ var byScore=function(fn){
+  return cands.slice().sort(function(a,b){return fn(b)-fn(a);})[0];};
+ if(effect==="pickpocket"){
+  var bestPair=null,bestScore=-999;
+  for(var i=0;i<cands.length;i++)for(var j=i+1;j<cands.length;j++){
+   var a=cands[i],b=cands[j],sc;
+   if(a.seatId===me.seatId||b.seatId===me.seatId){
+    var other=a.seatId===me.seatId?b:a;
+    sc=likelyValue(G,me,other,level)-CARDS[me.hand[0].id].v;
+    if(me.hand[0].id==="mayor")sc+=7;
+    if(me.hand[0].id==="werewolf"&&G.moons.length>=2)sc-=14;
+    if(me.know[other.seatId]==="werewolf"&&G.moons.length>=2)sc+=10;
+   }else{
+    sc=Math.abs(likelyValue(G,me,a,level)-likelyValue(G,me,b,level))*0.55+
+     Math.max(threatScore(G,me,a,level),threatScore(G,me,b,level))*0.25;
+    if(expert&&(me.know[a.seatId]==="werewolf"||me.know[b.seatId]==="werewolf")&&
+     G.moons.length>=2)sc+=8;
+   }
+   if(sc>bestScore){bestScore=sc;bestPair=[a,b];}}
+  return {targetId:bestPair[0].seatId,targetId2:bestPair[1].seatId};}
+ if(effect==="witch"){
+  var t=byScore(function(p){
+   return p.tokens*2+displayCountHi(p)*2+
+    (displayHas(p,"merchant")?1.5:0)+(displayHas(p,"alchemist")?1:0)+
+    (displayHas(p,"servant")?0.7:0);});
+  return {targetId:t.seatId};}
+ if(effect==="seer"){
+  var unknown=cands.filter(function(p){return !me.know[p.seatId];});
+  var pool=unknown.length?unknown:cands;
+  var t2=pool.slice().sort(function(a,b){
+   return threatScore(G,me,b,level)-threatScore(G,me,a,level);})[0];
+  return {targetId:t2.seatId};}
+ if(effect==="tax"||effect==="inquisitor"){
+  var vals=effect==="tax"?[0,1]:[9,10];
+  var t3=byScore(function(p){
+   return probOfValues(G,me,p,vals,level)*10+threatScore(G,me,p,level)*0.2;});
+  return {targetId:t3.seatId};}
+ if(effect==="assassin"||effect==="villager"){
+  var t4=byScore(function(p){
+   var probs=valueProbs(G,me,p,level),sum=0,mx=0;
+   for(var v=0;v<=10;v++){sum+=probs[v];mx=Math.max(mx,probs[v]);}
+   return (sum?mx/sum:0)*12+threatScore(G,me,p,level)*0.3;});
+  return {targetId:t4.seatId};}
+ if(effect==="bounty"){
+  var t5=byScore(function(p){
+   var sc=probOfValues(G,me,p,[9,10],level)*20+likelyValue(G,me,p,level)+
+    threatScore(G,me,p,level)*0.3;
+   if(displayCountHi(p)>=2)sc-=probOfCard(G,me,p,"vampire",level)*60;
+   if(me.know[p.seatId]==="werewolf"&&G.moons.length>=2)sc+=25;
+   return sc;});
+  return {targetId:t5.seatId};}
+ if(effect==="thief"){
+  var t6=byScore(function(p){
+   var sc=likelyValue(G,me,p,level)-probOfValues(G,me,p,[9],level)*9+
+    threatScore(G,me,p,level)*0.2;
+   if(me.know[p.seatId]==="werewolf"&&G.moons.length>=1)sc+=12;
+   if(me.hand[0].id==="mayor")sc+=threatScore(G,me,p,level);
+   return sc;});
+  return {targetId:t6.seatId};}
+ if(effect==="barkeeper"||effect==="girl"){
+  var myV=CARDS[me.hand[0].id].v,best=null,bestDiff=-99;
+  cands.forEach(function(p){
+   var probs=valueProbs(G,me,p,level),sum=0,win=0,lose=0;
+   for(var v=0;v<=10;v++){sum+=probs[v];
+    if(effect==="barkeeper"){if(v<myV)win+=probs[v];else if(v>myV)lose+=probs[v];}
+    else{if(v>myV)win+=probs[v];else if(v<myV)lose+=probs[v];}}
+   var diff=sum?(win-lose)/sum:-99;
+   if(diff>bestDiff){bestDiff=diff;best=p;}});
+  if(bestDiff<=(expert?0.02:0))return {skip:true};
+  return {targetId:best.seatId};}
+ var t7=byScore(function(p){return threatScore(G,me,p,level);});
+ return {targetId:t7.seatId};}
+function smartCenterPick(G,me,level){
+ var bestI=0,bestS=-999;
+ for(var i=0;i<3;i++){
+  if(!G.center[i])continue;
+  var known=me.centerKnow[i],sc;
+  if(known==="mayor")sc=(level==="expert"&&G.deck.length<=1)?8.8:-20;
+  else if(known)sc=keepScore(G,me,known,level);
+  else sc=4.6;
+  if(sc>bestS){bestS=sc;bestI=i;}}
+ return bestI;}
+function smartKeepIdx(G,me,ids,level){
+ var bestI=0,bestS=-999;
+ ids.forEach(function(id,i){
+  var sc=keepScore(G,me,id,level);
+  if(id==="mayor"&&!(level==="expert"&&G.deck.length<=1))sc=-20;
+  if(sc>bestS){bestS=sc;bestI=i;}});
+ return bestI;}
+function smartGraveOpt(G,me,pd,level){
+ var best=pd.options[0],bestS=-999;
+ pd.options.forEach(function(o){
+  var sc=keepScore(G,me,o.cardId,level)+
+   effectScore(G,me,o.cardId,me.hand[0].id,level)*0.7;
+  if(o.cardId==="mayor")sc=-20;
+  if(o.cardId==="vampire"&&displayCountHi(me)>=2)sc+=60;
+  if(CARDS[o.cardId].v>=7&&me.hand[0].id==="vampire"&&displayCountHi(me)===1)sc+=9;
+  if(o.seatId!==me.seatId&&["merchant","alchemist","servant","vampire"].indexOf(o.cardId)>=0)sc+=2;
+  if(sc>bestS){bestS=sc;best=o;}});
+ return best;}
+function smartServantUse(G,me,level){
+ var handId=me.hand[0].id;
+ if(handId==="vampire"&&displayCountHi(me)>=2)return true;
+ if(handId==="werewolf"&&G.moons.length>=2)return true;
+ if(handId==="assassin"&&G.players.some(function(p){
+  return p.alive&&p.seatId!==me.seatId&&!p.protected&&me.know[p.seatId];}))return true;
+ if(G.deck.length<=3&&finalValueIf(G,me,handId)>=8)return false;
+ if(CARDS[handId].v<=3)return true;
+ if(G.deck.length<=4&&finalValueIf(G,me,handId)<=5)return true;
+ if(level==="expert"&&me.centerKnow.some(function(id){
+  return id&&id!=="mayor"&&keepScore(G,me,id,level)>keepScore(G,me,handId,level)+1.5;}))return true;
+ return false;}
 function botAct(me){
  var G=host,pd=G.pending;
  if(!pd||pd.seatId!==me.seatId)return;
+ var level=botDifficulty(G),easy=level==="easy",smart=isSmart(level);
  var act=function(a){hostHandleAction(me.seatId,a);};
  switch(pd.kind){
  case "action":{
+  if(smart){act({type:"turnAction",choice:smartActionChoice(G,me,level)});return;}
   var handId=me.hand[0].id,v=CARDS[handId].v;
-  var wantA=true;
-  if(handId==="mayor")wantA=false; /* 把市長換進中央 */
-  else if(handId==="vampire"&&displayCountHi(me)>=2)wantA=true;
-  else if(handId==="werewolf")wantA=true; /* 抽牌打另一張，保留狼人 */
-  else if(v<=2&&Math.random()<0.35)wantA=false; /* 低牌換中央拿資訊 */
-  else if(G.deck.length<=2&&v>=7)wantA=false; /* 拖延結算、保留高牌 */
+  var wantA;
+  if(easy){
+   /* 簡單：多隨機，常錯過吸血鬼/狼人時機；僅保留防拖局與無牌可抽的底線 */
+   wantA=Math.random()<0.55;
+  }else{
+   wantA=true;
+   if(handId==="mayor")wantA=false; /* 把市長換進中央 */
+   else if(handId==="vampire"&&displayCountHi(me)>=2)wantA=true;
+   else if(handId==="werewolf")wantA=true; /* 抽牌打另一張，保留狼人 */
+   else if(v<=2&&Math.random()<0.35)wantA=false; /* 低牌換中央拿資訊 */
+   else if(G.deck.length<=2&&v>=7)wantA=false; /* 拖延結算、保留高牌 */
+  }
   if(G.bStreak>=6)wantA=true; /* 防拖局：連續換中央牌太多次就抽牌推進 */
   if(wantA&&!drawAvailable(G))wantA=false;
   act({type:"turnAction",choice:wantA?"A":"B"});return;}
  case "play":{
+  if(smart){act({type:"playCard",idx:smartPlayIdx(G,me,level)});return;}
   var i0=0,i1=1;
   var playIdx;
   var id0=me.hand[i0].id,id1=me.hand[i1].id;
-  if(id0==="vampire"&&displayCountHi(me)>=2)playIdx=i0;
+  if(easy){
+   /* 簡單：隨機打一張，常浪費強牌；只避免明顯自殺（打市長/狼人到面前） */
+   var safe=[i0,i1].filter(function(i){
+    return me.hand[i].id!=="mayor"&&me.hand[i].id!=="werewolf";});
+   playIdx=safe.length?pickRandom(safe):(id0==="mayor"?i0:i1);
+  }
+  else if(id0==="vampire"&&displayCountHi(me)>=2)playIdx=i0;
   else if(id1==="vampire"&&displayCountHi(me)>=2)playIdx=i1;
   else if(id0==="mayor"||id0==="werewolf")playIdx=i1;
   else if(id1==="mayor"||id1==="werewolf")playIdx=i0;
-  else playIdx=keepScore(G,me,id0)<=keepScore(G,me,id1)?i0:i1;
-  /* 打出後保留的若是市長且另一張是可用效果，優先打效果留市長已由上處理 */
+  else playIdx=keepScore(G,me,id0,level)<=keepScore(G,me,id1,level)?i0:i1;
   act({type:"playCard",idx:playIdx});return;}
  case "centerPick":{
+  if(smart){act({type:"centerPick",idx:smartCenterPick(G,me,level)});return;}
+  var opts=[0,1,2].filter(function(j){return G.center[j];});
+  if(easy){act({type:"centerPick",idx:pickRandom(opts)});return;}
   var idx=0;
   for(var i=0;i<3;i++)if(me.centerKnow[i]&&CARDS[me.centerKnow[i]].v>=7&&me.centerKnow[i]!=="mayor")idx=i;
-  if(!me.centerKnow[idx]){var opts=[0,1,2].filter(function(j){return G.center[j];});idx=pickRandom(opts);}
+  if(!me.centerKnow[idx])idx=pickRandom(opts);
   act({type:"centerPick",idx:idx});return;}
  case "centerReturn":{
-  var k0=keepScore(G,me,me.hand[0].id),k1=keepScore(G,me,me.hand[1].id);
+  if(smart){
+   act({type:"centerReturn",keepIdx:smartKeepIdx(G,me,
+    [me.hand[0].id,me.hand[1].id],level)});return;}
+  if(easy){act({type:"centerReturn",keepIdx:Math.random()<0.5?0:1});return;}
+  var k0=keepScore(G,me,me.hand[0].id,level),k1=keepScore(G,me,me.hand[1].id,level);
   if(me.hand[0].id==="mayor")k0=-5;
   if(me.hand[1].id==="mayor")k1=-5;
   act({type:"centerReturn",keepIdx:k0>=k1?0:1});return;}
  case "target":{
+  if(smart){
+   var choice=smartTarget(G,me,pd,level);
+   if(choice.skip)act({type:"skip"});
+   else act({type:"target",targetId:choice.targetId,targetId2:choice.targetId2});
+   return;}
   var cands=pd.candidates.map(function(sid){return playerById(G,sid);});
   var effect=pd.effect,target=null;
+  if(easy){
+   if(pd.allowSkip&&Math.random()<0.4){act({type:"skip"});return;}
+   if(effect==="pickpocket"){
+    var shuffled=shuffle(cands.slice());
+    act({type:"target",targetId:shuffled[0].seatId,targetId2:shuffled[1].seatId});
+    return;}
+   act({type:"target",targetId:pickRandom(cands).seatId});return;}
   if(effect==="pickpocket"){
    var sorted=cands.slice().sort(function(a,b){
-    return likelyValue(G,me,b)-likelyValue(G,me,a);});
+    return likelyValue(G,me,b,level)-likelyValue(G,me,a,level);});
    var selfIn=cands.filter(function(p){return p.seatId===me.seatId;})[0];
    if(selfIn&&CARDS[me.hand[0].id].v<=3&&sorted[0].seatId!==me.seatId)
     act({type:"target",targetId:me.seatId,targetId2:sorted[0].seatId});
@@ -1153,35 +1535,50 @@ function botAct(me){
    target=pickRandom(unknown.length?unknown:cands);}
   else if(effect==="tax"){
    target=cands.slice().sort(function(a,b){
-    var pa=valueProbs(G,me,a),pb=valueProbs(G,me,b);
+    var pa=valueProbs(G,me,a,level),pb=valueProbs(G,me,b,level);
     return (pb[0]+pb[1])-(pa[0]+pa[1]);})[0];}
   else if(effect==="inquisitor"){
    target=cands.slice().sort(function(a,b){
-    var pa=valueProbs(G,me,a),pb=valueProbs(G,me,b);
+    var pa=valueProbs(G,me,a,level),pb=valueProbs(G,me,b,level);
     return (pb[9]+pb[10])-(pa[9]+pa[10]);})[0];}
   else if(effect==="barkeeper"){
    if(CARDS[me.hand[0].id].v<5){act({type:"skip"});return;}
-   target=cands.slice().sort(function(a,b){return likelyValue(G,me,a)-likelyValue(G,me,b);})[0];}
+   target=cands.slice().sort(function(a,b){return likelyValue(G,me,a,level)-likelyValue(G,me,b,level);})[0];}
   else if(effect==="girl"){
    if(CARDS[me.hand[0].id].v>4){act({type:"skip"});return;}
-   target=cands.slice().sort(function(a,b){return likelyValue(G,me,b)-likelyValue(G,me,a);})[0];}
+   target=cands.slice().sort(function(a,b){return likelyValue(G,me,b,level)-likelyValue(G,me,a,level);})[0];}
   else if(effect==="thief"){
-   target=cands.slice().sort(function(a,b){return likelyValue(G,me,b)-likelyValue(G,me,a);})[0];}
+   target=cands.slice().sort(function(a,b){return likelyValue(G,me,b,level)-likelyValue(G,me,a,level);})[0];}
   else{ /* assassin/villager/bounty：挑最可能猜中／手牌最高者 */
    target=cands.slice().sort(function(a,b){
-    return likelyValue(G,me,b)-likelyValue(G,me,a);})[0];}
+    return likelyValue(G,me,b,level)-likelyValue(G,me,a,level);})[0];}
   act({type:"target",targetId:target.seatId});return;}
  case "guess":{
   var t=playerById(G,pd.targetId);
-  act({type:"guess",value:bestGuess(G,me,t,pd.guessed)});return;}
+  if(easy){
+   var options=[0,1,2,3,4,5,6,7,8,9,10].filter(function(n){
+    return pd.guessed.indexOf(n)<0;});
+   act({type:"guess",value:pickRandom(options)});return;}
+  act({type:"guess",value:bestGuess(G,me,t,pd.guessed,level)});return;}
  case "nightwatch":{
+  if(smart){
+   act({type:"nightKeep",idx:smartKeepIdx(G,me,
+    pd.cards.map(function(c){return c.id;}),level)});return;}
+  if(easy){
+   act({type:"nightKeep",idx:Math.floor(Math.random()*pd.cards.length)});return;}
   var bestI=0,bestS=-99;
   pd.cards.forEach(function(c,i){
-   var s=keepScore(G,me,c.id);
+   var s=keepScore(G,me,c.id,level);
    if(c.id==="mayor")s=-5;
    if(s>bestS){bestS=s;bestI=i;}});
   act({type:"nightKeep",idx:bestI});return;}
  case "gravePick":{
+  if(smart){
+   var opt=smartGraveOpt(G,me,pd,level);
+   act({type:"gravePick",targetId:opt.seatId,cardIdx:opt.cardIdx});return;}
+  if(easy){
+   var eopt=pickRandom(pd.options);
+   act({type:"gravePick",targetId:eopt.seatId,cardIdx:eopt.cardIdx});return;}
   var opts=pd.options.slice().sort(function(a,b){
    var sa=CARDS[a.cardId].v,sb=CARDS[b.cardId].v;
    if(a.cardId==="vampire"&&displayCountHi(me)>=2)sa=99;
@@ -1190,9 +1587,13 @@ function botAct(me){
    if(b.cardId==="mayor")sb=-5;
    return sb-sa;});
   act({type:"gravePick",targetId:opts[0].seatId,cardIdx:opts[0].cardIdx});return;}
- case "spy":act({type:"spyReact",use:true});return;
- case "alchemist":act({type:"alchemistReact",use:true});return;
+ case "spy":
+  act({type:"spyReact",use:easy?Math.random()<0.7:true});return;
+ case "alchemist":
+  act({type:"alchemistReact",use:easy?Math.random()<0.7:true});return;
  case "servant":{
+  if(smart){act({type:"servantUse",use:smartServantUse(G,me,level)});return;}
+  if(easy){act({type:"servantUse",use:Math.random()<0.5});return;}
   var use=G.deck.length<=6||CARDS[me.hand[0].id].v<=3||
    (me.hand[0].id==="vampire"&&displayCountHi(me)>=2);
   act({type:"servantUse",use:!!use});return;}
@@ -1208,11 +1609,14 @@ function readName(){
  client.home.name=n;return n;}
 function uiHomeCount(n){client.home.count=n;render();}
 function uiHomeMode(m){client.home.mode=m;render();}
+function uiHomeDifficulty(d){client.home.difficulty=d;render();}
 function uiCreate(){
- hostCreateRoom(readName(),{playerCount:client.home.count,botCount:0,mode:client.home.mode},false);}
+ hostCreateRoom(readName(),{playerCount:client.home.count,botCount:0,mode:client.home.mode,
+  botDifficulty:client.home.difficulty},false);}
 function uiSolo(){
  hostCreateRoom(readName(),{playerCount:client.home.count,
-  botCount:client.home.count-1,mode:client.home.mode},true);}
+  botCount:client.home.count-1,mode:client.home.mode,
+  botDifficulty:client.home.difficulty},true);}
 function uiJoin(){
  var name=readName();
  var codeEl=document.getElementById("codeInput");
@@ -1355,6 +1759,7 @@ function rulesHTML(v){
  '<li><b>女巫標記：</b>標記者獲勝時，面前有女巫者共同獲勝（即使已淘汰；以結算時女巫所在面前為準）。</li>'+
  '<li><b>保鑣保護：</b>不能被指定為目標；醉漢重發等群體效果也保護其手牌不被換走（本網頁版裁定）。</li>'+
  '<li><b>長局：</b>每局勝者得 1 枚月亮標記；3–4 人先得 3 枚、5–6 人先得 2 枚獲勝，可多人同達標。</li>'+
+ '<li><b>機器人難度：</b>簡單多隨機、常浪費強牌；中等為基本策略；困難用卡牌計數表剩餘張數推理並保留關鍵牌；專家再圍繞狼人、吸血鬼、存活與最高值做最佳決策。難度全房共用，機器人只用公開資訊與自己得知的情報，不偷看他人秘密手牌。</li>'+
  '</ul><div class="rolegrid">'+cells+'</div>'+
  (v?'<p class="note">「可能剩餘」＝總張數扣掉所有人面前公開牌、淘汰公開手牌、移出場外牌與你自己的手牌；包含牌庫、中央、備用與他人手牌。手牌下方的卡牌計數表也會即時更新。</p>':
     '<p class="note">共 30 張角色牌：村民 4 張、保鑣 2 張，其餘角色各 1 張。開局後手牌下方有卡牌計數表，可即時看每個角色還剩幾張。</p>')+
@@ -1377,6 +1782,9 @@ function renderHome(){
  '<div class="card"><h2>建立房間（房主）</h2>'+
  '<label class="fld">總人數（3–6 人）</label>'+segHTML([[3,"3 人"],[4,"4 人"],[5,"5 人"],[6,"6 人"]],h.count,"uiHomeCount")+
  '<label class="fld">模式</label>'+segHTML([["single","單局"],["long","長局（月亮標記）"]],h.mode,"uiHomeMode")+
+ '<label class="fld">機器人難度（全房共用，快速單人也適用）</label>'+
+ segHTML([["easy","簡單"],["medium","中等"],["hard","困難"],["expert","專家"]],h.difficulty,"uiHomeDifficulty")+
+ '<p class="note" style="margin-top:8px">'+esc(BOT_DIFF_DESC[h.difficulty]||BOT_DIFF_DESC.medium)+'</p>'+
  '<button type="button" class="btn primary home-btn" onclick="uiCreate()">建立房間，取得房間碼</button>'+
  '<p class="note">朋友用房間碼加入，不用帳號。房主裝置主持對局，遊戲期間請保持此頁面開啟；真人不足可用機器人補位。</p></div>'+
  '<div class="card"><h2>加入房間</h2>'+
@@ -1385,28 +1793,36 @@ function renderHome(){
  '<button type="button" class="btn gold home-btn" onclick="uiJoin()"'+(client.joining?' disabled':'')+'>'+
  (client.joining?'連線中…':'加入房間')+'</button>'+
  '<h2 style="margin-top:20px">快速單人測試</h2>'+
- '<p class="note" style="margin-top:0">用左邊選的人數與模式，機器人自動補滿，立刻開局熟悉規則。</p>'+
+ '<p class="note" style="margin-top:0">用左邊選的人數、模式與機器人難度，機器人自動補滿，立刻開局熟悉規則。</p>'+
  '<button type="button" class="btn home-btn" onclick="uiSolo()">單人開始（機器人補位）</button>'+
  '</div></div>'+rulesHTML(null);}
-function connHTML(p){
- if(p.isBot)return '<span class="conn">機器人</span>';
- return p.connected?'<span class="conn"><i></i>已連線</span>':'<span class="conn off"><i></i>斷線（機器人託管）</span>';}
+function connHTML(p,v){
+ var dl=v?diffLabel(v.settings&&v.settings.botDifficulty):"中等";
+ if(p.isBot)return '<span class="conn">機器人・'+dl+'</span>';
+ return p.connected?'<span class="conn"><i></i>已連線</span>':
+  '<span class="conn off"><i></i>斷線（'+dl+'機器人託管）</span>';}
+function difficultySegLobbyHTML(current){
+ return '<div class="seg">'+[["easy","簡單"],["medium","中等"],["hard","困難"],["expert","專家"]]
+  .map(function(o){
+   return '<button type="button" class="'+(current===o[0]?'on':'')+
+    '" aria-pressed="'+(current===o[0])+
+    '" onclick="uiSetting(\'botDifficulty\',\''+o[0]+'\')">'+o[1]+'</button>';}).join("")+'</div>';}
 function playerRowHTML(v,p,meta){
  var isMe=p.seatId===v.mySeatId;
  return '<div class="player'+(isMe?' me':'')+'"><span class="dot" style="background:'+p.color+'"></span>'+
  '<span class="grow"><span class="nm">'+esc(p.name)+(isMe?'（你）':'')+'</span>'+
- (p.isBot?'<span class="badge">機器人</span>':'')+
+ (p.isBot?'<span class="badge">機器人・'+diffLabel(v.settings&&v.settings.botDifficulty)+'</span>':'')+
  (client.mode==="host"&&v.players[0]&&p.seatId===v.players.find(function(x){return !x.isBot;}).seatId&&false?'':'')+
- '<div class="meta">'+meta+'</div></span>'+connHTML(p)+'</div>';}
+ '<div class="meta">'+meta+'</div></span>'+connHTML(p,v)+'</div>';}
 function renderLobby(v){
  var s=v.settings,isHost=client.mode==="host";
  var hs=v.players.filter(function(p){return !p.isBot;}).length;
  var slots=s.playerCount-s.botCount;
  var me=v.players.filter(function(p){return p.seatId===v.mySeatId;})[0];
  var html='<div class="actionbar"><div class="roomline"><span>房間碼</span><span class="roomcode">'+esc(client.code)+'</span>'+
- '<span>'+s.playerCount+' 人・'+(s.mode==="long"?'長局':'單局')+'・真人 '+slots+' 位＋機器人 '+s.botCount+' 位</span></div>'+
+ '<span>'+s.playerCount+' 人・'+(s.mode==="long"?'長局':'單局')+'・真人 '+slots+' 位＋機器人 '+s.botCount+' 位・機器人難度「'+diffLabel(s.botDifficulty)+'」</span></div>'+
  '<div class="phase">準備室</div><div class="instr">'+
- (v.step==="settings"?'步驟 1：房主設定人數、模式與機器人補位，確認後進入準備。':'步驟 2：真人到齊並全員按下準備後，倒數 3 秒開局。')+
+ (v.step==="settings"?'步驟 1：房主設定人數、模式、機器人補位與難度，確認後進入準備。':'步驟 2：真人到齊並全員按下準備後，倒數 3 秒開局。房主改機器人難度會重置準備。')+
  '</div><div class="controls"><button type="button" class="btn danger" onclick="uiLeave()">離開房間</button></div></div>';
  if(client.error)html+='<div class="err">'+esc(client.error)+'</div>';
  if(v.countdown!=null)html+='<div class="countdown" style="margin-top:14px">全員準備完成，'+v.countdown+' 秒後開局…</div>';
@@ -1414,7 +1830,7 @@ function renderLobby(v){
  v.players.forEach(function(p){
   html+=playerRowHTML(v,p,v.step==="ready"?(p.isBot?"機器人・已準備":p.ready?"已準備":"尚未準備"):"已加入");});
  for(var i=0;i<s.botCount;i++)
-  html+='<div class="player"><span class="dot" style="background:#888"></span><span class="grow"><span class="nm">機器人補位</span><div class="meta">開局時自動加入</div></span></div>';
+  html+='<div class="player"><span class="dot" style="background:#888"></span><span class="grow"><span class="nm">機器人補位・'+diffLabel(s.botDifficulty)+'</span><div class="meta">開局時自動加入</div></span></div>';
  if(hs<slots)html+='<p class="note">還差 '+(slots-hs)+' 位真人：把房間碼 '+esc(client.code)+' 給朋友加入，或由房主增加機器人補位。</p>';
  html+='</div><div class="card"><h2>對局設定</h2>';
  if(v.step==="settings"&&isHost){
@@ -1427,11 +1843,17 @@ function renderLobby(v){
   '<button type="button" aria-label="減少機器人" onclick="uiBotStep(-1)">−</button><span class="n">'+s.botCount+'</span>'+
   '<button type="button" aria-label="增加機器人" onclick="uiBotStep(1)">＋</button></span>'+
   '<span class="muted small">真人座位 '+slots+' 位</span></div>'+
+  '<label class="fld">機器人難度（全房共用）</label>'+difficultySegLobbyHTML(s.botDifficulty)+
+  '<p class="note" style="margin-top:8px">'+esc(BOT_DIFF_DESC[s.botDifficulty]||BOT_DIFF_DESC.medium)+'</p>'+
   '<button type="button" class="btn primary home-btn" onclick="uiAct({type:\'confirmSettings\'})">確認設定，進入準備</button>';
  }else{
   html+='<p class="instr">房主設定：<b>'+s.playerCount+' 人</b>・<b>'+(s.mode==="long"?"長局（先得 "+v.threshold+" 枚月亮標記）":"單局")+
-  '</b>・機器人補位 <b>'+s.botCount+'</b> 位。</p>';
+  '</b>・機器人補位 <b>'+s.botCount+'</b> 位・機器人難度 <b>'+diffLabel(s.botDifficulty)+'</b>。</p>'+
+  '<p class="note" style="margin-top:6px">'+esc(BOT_DIFF_DESC[s.botDifficulty]||BOT_DIFF_DESC.medium)+'</p>';
   if(v.step==="ready"){
+   if(isHost)
+    html+='<label class="fld">機器人難度（房主可改，改完重置全員準備）</label>'+
+     difficultySegLobbyHTML(s.botDifficulty);
    if(me&&!me.isBot)
     html+='<button type="button" class="btn '+(me.ready?'':'primary')+' home-btn" onclick="uiAct({type:\'ready\'})">'+
      (me.ready?'取消準備':'我準備好了')+'</button>';
@@ -1548,7 +1970,8 @@ function renderGame(v){
  var pd=v.pending,prompt=pendingPrompt(v);
  var me=v.players.filter(function(p){return p.seatId===v.mySeatId;})[0];
  var html='<div class="actionbar"><div class="roomline"><span>房間碼</span><span class="roomcode">'+esc(client.code)+'</span>'+
- '<span>第 '+v.round+' 局・'+(v.settings.mode==="long"?"長局（先得 "+v.threshold+" 枚月亮標記）":"單局")+'</span>'+
+ '<span>第 '+v.round+' 局・'+(v.settings.mode==="long"?"長局（先得 "+v.threshold+" 枚月亮標記）":"單局")+
+ '・機器人難度「'+diffLabel(v.settings.botDifficulty)+'」</span>'+
  '<span>牌庫 '+v.deckCount+' 張・備用 '+v.reserveCount+' 張</span></div>'+
  '<div class="phase">'+esc(prompt.title)+'</div><div class="instr">'+prompt.instr+'</div>'+
  '<div class="controls"><button type="button" class="btn gold" onclick="uiToggleHint(true)">'+
@@ -1619,7 +2042,7 @@ function renderGame(v){
    (p.protected?'<span class="badge prot">🛡️ 保護中</span>':'')+
    (p.witchToken?'<span class="badge">🧙 女巫標記</span>':'')+
    (isWinner?'<span class="badge turnb">🏆 獲勝</span>':'')+'</div>'+
-   '<div class="meta muted small" style="margin-top:5px">'+connHTML(p)+
+   '<div class="meta muted small" style="margin-top:5px">'+connHTML(p,v)+
    (v.settings.mode==="long"?'・月亮標記 '+'🌕'.repeat(p.tokens)+'（'+p.tokens+'／'+v.threshold+'）':'')+
    '・手牌 '+p.handCount+' 張'+
    (p.handPublic&&p.handPublic.length?'・手牌公開：'+p.handPublic.map(cardLabel).join("、"):'')+'</div>'+
