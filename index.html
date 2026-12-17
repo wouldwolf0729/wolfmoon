@@ -603,10 +603,10 @@ var BOT_DIFF_DESC={
  hard:"用卡牌計數表剩餘張數推理，保留關鍵牌，依月亮進度調整策略。",
  expert:"完整計數推理，圍繞狼人、吸血鬼、存活與最高值等勝負條件做最佳決策。"};
 function diffLabel(d){return BOT_DIFFS[d]||BOT_DIFFS.medium;}
-var BOT_SPEEDS={xslow:"超慢（思考3倍）",slow:"慢（思考2倍）",medium:"中（思考1倍）",fast:"快（思考0.5倍）"};
+var BOT_SPEEDS={xslow:"超慢",slow:"慢",medium:"中",fast:"快"};
 function speedLabel(v){return BOT_SPEEDS[v]||BOT_SPEEDS.medium;}
 function botSpeed(G){var v=G&&G.settings?G.settings.botSpeed:null;return BOT_SPEEDS[v]?v:"medium";}
-function botSpeedMult(G){var v=botSpeed(G);return v==="xslow"?3:(v==="slow"?2:(v==="fast"?0.5:1));}
+function botSpeedMult(G){var v=botSpeed(G);return v==="xslow"?6:(v==="slow"?4:(v==="fast"?1:2));}
 function hasBotsView(v){return !!(v&&v.players&&v.players.some(function(p){return p.isBot;}));}
 function botDifficulty(G){
  var d=G&&G.settings?G.settings.botDifficulty:null;
@@ -2584,7 +2584,7 @@ function renderHome(){
  segHTML([["easy","簡單"],["medium","中等"],["hard","困難"],["expert","專家"]],h.difficulty,"uiHomeDifficulty")+
  '<p class="note" style="margin-top:8px">'+esc(BOT_DIFF_DESC[h.difficulty]||BOT_DIFF_DESC.medium)+'</p>'+
  '<label class="fld">機器人出牌速度</label>'+
- segHTML([["xslow","超慢（思考3倍）"],["slow","慢（思考2倍）"],["medium","中（思考1倍）"],["fast","快（思考0.5倍）"]],h.speed,"uiHomeSpeed")+
+ segHTML([["xslow","超慢"],["slow","慢"],["medium","中"],["fast","快"]],h.speed,"uiHomeSpeed")+
  '<button type="button" class="btn primary home-btn" onclick="uiCreate()">建立房間，取得房間碼</button>'+
  '<p class="note">朋友用房間碼或邀請連結加入，不用帳號。真人不足可用機器人補位；切到背景不會被踢，房主斷線會由最早加入的在線真人接手繼續。</p></div>'+
  '<div class="card"><h2>加入房間</h2>'+
@@ -2602,7 +2602,7 @@ function connHTML(p,v){
  return p.connected?'<span class="conn"><i></i>已連線</span>':
   '<span class="conn off"><i></i>暫時離開（機器人託管）</span>';}
 function speedSegLobbyHTML(current){
- return '<div class="seg">'+[["xslow","超慢（思考3倍）"],["slow","慢（思考2倍）"],["medium","中（思考1倍）"],["fast","快（思考0.5倍）"]]
+ return '<div class="seg">'+[["xslow","超慢"],["slow","慢"],["medium","中"],["fast","快"]]
   .map(function(o){
    return '<button type="button" class="'+(current===o[0]?'on':'')+
     '" aria-pressed="'+(current===o[0])+
