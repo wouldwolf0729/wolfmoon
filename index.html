@@ -617,7 +617,19 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));
  var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
-function cardLabel(id){return CARDS[id].v+"・"+CARDS[id].name;}
+/* 牌名格式化防呆：空值／未知 id 一律回傳合理文字，絕不產生空白或 undefined；
+   不公開的秘密手牌只寫「未公開的牌」，不洩漏牌名。 */
+function cardLabel(id){
+ if(id&&CARDS[id])return CARDS[id].v+"・"+CARDS[id].name;
+ if(id&&MOONS[id])return MOONS[id].name;
+ return "未公開的牌";}
+function cardName(id){
+ if(id&&CARDS[id])return CARDS[id].name;
+ if(id&&MOONS[id])return MOONS[id].name;
+ return "未公開的牌";}
+function handCard(p){return p&&p.hand&&p.hand[0]?p.hand[0]:null;}
+/* 最後防線：任何紀錄／行動／通知文字若仍出現空的「」，換成「未公開的牌」。 */
+function cleanCardText(t){return String(t==null?"":t).replace(/「\s*」/g,"「未公開的牌」");}
 function pickRandom(a){return a[Math.floor(Math.random()*a.length)];}
 
 var client={mode:null,myName:"",code:"",peer:null,hostConn:null,conns:{},mySeatId:null,
@@ -627,13 +639,13 @@ var client={mode:null,myName:"",code:"",peer:null,hostConn:null,conns:{},mySeatI
  home:{count:4,mode:"single",difficulty:"medium",speed:"medium",name:"",code:""},
  ui:{target:null,target2:null,guess:null,pendingKey:"",showHint:false,cardInfo:null,confirm:null}};
 var host=null,botTimer=null,countdownTimer=null,botToken=0,eventSeq=0,noticeSeq=0,pendingSeq=0,uidSeq=0,chatSeq=0;
-function log(G,msg){G.log.unshift(msg);if(G.log.length>130)G.log.length=130;}
-function setEvent(G,kind,text){G.lastEvent={id:++eventSeq,kind:kind,text:text};log(G,text);}
+function log(G,msg){G.log.unshift(cleanCardText(msg));if(G.log.length>130)G.log.length=130;}
+function setEvent(G,kind,text){text=cleanCardText(text);G.lastEvent={id:++eventSeq,kind:kind,text:text};log(G,text);}
 /* 上一位玩家行動：只寫公開資訊（打出的牌、指認對象、換中央第幾張），
    不寫秘密手牌、私密查看內容或換到什麼；持續顯示到下一個行動取代。 */
 function setLastAction(G,actor,text){
  if(!G||!actor)return;
- G.lastAction={seatId:actor.seatId,name:actor.name,text:text};}
+ G.lastAction={seatId:actor.seatId,name:actor.name,text:cleanCardText(text)};}
 /* 玩家聊天室：房主統一接收、驗證身分後轉發給房間所有人；機器人不發言。 */
 function hostHandleChat(seatId,rawText){
  if(!host)return;
@@ -878,7 +890,7 @@ function drawRaw(G){ /* 回傳牌物件或 null；牌庫優先，空了用備用
  if(G.deck.length)return G.deck.pop();
  if(G.reserve.length)return G.reserve.pop();
  return null;}
-function notice(p,text){p.notice={id:++noticeSeq,text:text};}
+function notice(p,text){p.notice={id:++noticeSeq,text:cleanCardText(text)};}
 function invalidateKnow(G,seatId,exceptSeatId){
  G.players.forEach(function(p){
   if(p.seatId===exceptSeatId)return;
@@ -924,8 +936,9 @@ function checkLastAlive(G){
  if(alive.length===0){setWinners(G,[],"所有玩家同時淘汰，本局無人獲勝。");return true;}
  return false;}
 function finalValue(G,p){
- if(!p.hand.length)return 0;
- var id=p.hand[0].id;
+ var fc=handCard(p);
+ if(!fc||!CARDS[fc.id])return 0;
+ var id=fc.id;
  if(id==="franken"){
   if(!p.display.length)return 0;
   var vals=p.display.map(function(c){return CARDS[c.id].v;});
@@ -935,9 +948,9 @@ function finalScoring(G){
  var alive=alivePlayers(G);
  if(!alive.length){checkLastAlive(G);return;}
  var beggar=null;
- alive.forEach(function(p){if(p.hand.length&&p.hand[0].id==="beggar")beggar=p;});
+ alive.forEach(function(p){var hc=handCard(p);if(hc&&hc.id==="beggar")beggar=p;});
  var detail=alive.map(function(p){
-  return p.name+"「"+(p.hand.length?cardLabel(p.hand[0].id):"無手牌")+"」最終值 "+finalValue(G,p);}).join("；");
+  var hc=handCard(p);return p.name+"「"+(hc?cardLabel(hc.id):"無手牌")+"」最終值 "+finalValue(G,p);}).join("；");
  if(beggar&&alive.some(function(p){return finalValue(G,p)>=8;})){
   setWinners(G,[beggar],"牌庫耗盡結算："+detail+"。"+beggar.name+" 手持乞丐之王且有人最終值 ≥8，單獨獲勝！",{beggarSole:true});
   return;}
@@ -987,15 +1000,22 @@ function attemptEliminate(victim,causeId,resume,opts){
  if(victim.protected&&causeId!==victim.seatId&&!opts.ignoreProtect){
   log(G,victim.name+" 受保鑣保護，不受影響。");runResume(resume);return;}
  if(displayHas(victim,"alchemist")&&causeId!==victim.seatId&&drawAvailable(G)&&!opts.noAlchemist){
-  setPending(G,{seatId:victim.seatId,kind:"alchemist",causeId:causeId,resume:resume});
+  setPending(G,{seatId:victim.seatId,kind:"alchemist",causeId:causeId,resume:resume,
+   revealedId:opts.revealedId||null});
   broadcast();scheduleBots();return;}
- doEliminate(victim,causeId,resume);}
-function doEliminate(victim,causeId,resume){
- var G=host;
+ doEliminate(victim,causeId,resume,opts);}
+function doEliminate(victim,causeId,resume,opts){
+ var G=host;opts=opts||{};
  var handIds=victim.hand.map(function(c){return c.id;});
  victim.hand.forEach(function(c){victim.display.push(c);});
  victim.hand=[];victim.alive=false;victim.protected=false;
- setEvent(G,"elim","💀 "+victim.name+" 被淘汰！手牌公開：「"+handIds.map(cardLabel).join("、")+"」。");
+ /* 手牌已被賞金獵人逼出公開在面前時，handIds 為空：改寫成已公開的牌名，
+    不要再印一次空白的「手牌公開：「」」。 */
+ setEvent(G,"elim",handIds.length
+  ?"💀 "+victim.name+" 被淘汰！手牌公開：「"+handIds.map(cardLabel).join("、")+"」。"
+  :(opts.revealedId
+   ?"💀 "+victim.name+" 被淘汰！被逼出的「"+cardLabel(opts.revealedId)+"」已公開在面前，沒有其他手牌要公開。"
+   :"💀 "+victim.name+" 被淘汰！目前沒有手牌要公開。"));
  invalidateKnow(G,victim.seatId,null);
  if(handIds.indexOf("schemer")>=0&&causeId&&causeId!==victim.seatId){
   var cause=playerById(G,causeId);
@@ -1012,13 +1032,17 @@ function alchemistResolve(pd,use){
   victim.hand=[];
   var ai=victim.display.findIndex(function(c){return c.id==="alchemist";});
   if(ai>=0)G.removed.push(victim.display.splice(ai,1)[0]);
-  log(G,"⚗️ "+victim.name+" 棄掉煉金術師免於淘汰！原手牌「"+handIds.map(cardLabel).join("、")+"」公開，抽 1 張新手牌。");
+  log(G,handIds.length
+   ?"⚗️ "+victim.name+" 棄掉煉金術師免於淘汰！原手牌「"+handIds.map(cardLabel).join("、")+"」公開，抽 1 張新手牌。"
+   :(pd.revealedId
+    ?"⚗️ "+victim.name+" 棄掉煉金術師免於淘汰！被逼出的「"+cardLabel(pd.revealedId)+"」已公開在面前，抽 1 張新手牌。"
+    :"⚗️ "+victim.name+" 棄掉煉金術師免於淘汰！目前沒有手牌要公開，抽 1 張新手牌。"));
   setLastAction(G,victim,victim.name+" 棄掉面前的煉金術師，免於淘汰並抽 1 張新手牌。");
   invalidateKnow(G,victim.seatId,null);
   drawReplacement(victim,function(){runResume(pd.resume);});
  }else{
   setLastAction(G,victim,victim.name+" 沒有棄掉煉金術師，接受淘汰。");
-  doEliminate(victim,pd.causeId,pd.resume);}}
+  doEliminate(victim,pd.causeId,pd.resume,{revealedId:pd.revealedId||null});}}
 /* 抽補牌：抽到月亮牌先翻開並排入額外回合，再繼續抽 */
 function drawReplacement(p,done){
  var G=host;
@@ -1120,7 +1144,7 @@ function doPlayCard(actor,idx){
   G.players.forEach(function(p){p.know[actor.seatId]=kept.id;delete p.knowVal[actor.seatId];});}
  G.pending=null;
  if(card.id==="mayor"||card.id==="werewolf"){
-  log(G,actor.name+" 把「"+CARDS[card.id].name+"」放到自己面前，立即淘汰！");
+  log(G,actor.name+" 把「"+cardLabel(card.id)+"」放到自己面前，立即淘汰！");
   setLastAction(G,actor,actor.name+" 把「"+cardLabel(card.id)+"」放到自己面前，立即淘汰。");
   attemptEliminate(actor,actor.seatId,function(){endAction();},{noAlchemist:true});
   return;}
@@ -1139,7 +1163,7 @@ function askTarget(actor,effect,allowSkip){
  var G=host,cands=targetCandidates(G,actor,effect);
  if(effect==="pickpocket"&&cands.length<2){log(G,"可指定的玩家不足，扒手無效。");
   setLastAction(G,actor,actor.name+" 打出「"+cardLabel(effect)+"」，但可指定的玩家不足，效果無效。");endAction();return;}
- if(!cands.length){log(G,"沒有可指定的玩家，「"+CARDS[effect].name+"」無效。");
+ if(!cands.length){log(G,"沒有可指定的玩家，「"+cardLabel(effect)+"」無效。");
   setLastAction(G,actor,actor.name+" 打出「"+cardLabel(effect)+"」，但沒有可指定的玩家，效果無效。");endAction();return;}
  setPending(G,{seatId:actor.seatId,kind:"target",effect:effect,candidates:cands,allowSkip:!!allowSkip});
  broadcast();scheduleBots();}
@@ -1168,7 +1192,7 @@ function resolveEffect(actor,card){
    setLastAction(G,actor,actor.name+" 打出「2・吸血鬼」，但面前數值 ≥7 的牌不足 2 張，無事發生。");endAction();}
   return;
  case "watchman":{
-  var cards=[actor.hand[0]].concat(G.center.filter(Boolean));
+  var cards=[handCard(actor)].concat(G.center.filter(Boolean)).filter(Boolean);
   actor.hand=[];G.center=[null,null,null];
   notice(actor,"守夜人：你拿起中央 3 張，連同手牌共 4 張，選 1 張保留，其餘洗混蓋回中央。");
   setLastAction(G,actor,actor.name+" 打出「3・守夜人」，查看中央 3 張並選 1 張保留。");
@@ -1193,15 +1217,16 @@ function resolveEffect(actor,card){
   setPending(G,{seatId:actor.seatId,kind:"gravePick",options:options});
   broadcast();scheduleBots();return;}
  default:
-  log(G,"「"+CARDS[id].name+"」打出後沒有立即效果。");
+  log(G,"「"+cardLabel(id)+"」打出後沒有立即效果。");
   setLastAction(G,actor,actor.name+" 打出「"+cardLabel(id)+"」，沒有立即效果。");
   endAction();return;}}
 function doDrunkard(actor){
  var G=host;
- var pool=G.players.filter(function(p){return p.alive&&(p.seatId===actor.seatId||!p.protected);});
- var seen=pool.map(function(p){return p.name+"「"+cardLabel(p.hand[0].id)+"」";}).join("、");
- notice(actor,"醉漢：你私下看到所有手牌——"+seen+"。洗混重發後，每人拿到隨機 1 張。");
- var cards=shuffle(pool.map(function(p){return p.hand[0];}));
+ var pool=G.players.filter(function(p){return p.alive&&handCard(p)&&(p.seatId===actor.seatId||!p.protected);});
+ var seen=pool.map(function(p){return p.name+"「"+cardLabel(handCard(p).id)+"」";}).join("、");
+ notice(actor,seen?"醉漢：你私下看到所有手牌——"+seen+"。洗混重發後，每人拿到隨機 1 張。"
+  :"醉漢：目前沒有手牌可收集重發。");
+ var cards=shuffle(pool.map(function(p){return handCard(p);}));
  pool.forEach(function(p,i){p.hand=[cards[i]];invalidateKnow(G,p.seatId,null);});
  var prot=G.players.filter(function(p){return p.alive&&p.protected&&p.seatId!==actor.seatId;});
  setLastAction(G,actor,actor.name+" 打出「1・醉漢」，收集 "+pool.length+" 名玩家的手牌洗混重發。");
@@ -1211,39 +1236,56 @@ function resolveTarget(actor,effect,target,target2){
  var G=host;
  switch(effect){
  case "assassin":case "villager":
-  log(G,actor.name+" 用「"+CARDS[effect].name+"」指認 "+target.name+"，準備猜數值。");
+  log(G,actor.name+" 用「"+cardLabel(effect)+"」指認 "+target.name+"，準備猜數值。");
   setLastAction(G,actor,actor.name+" 用「"+cardLabel(effect)+"」指認 "+target.name+"，準備猜數值。");
   setPending(G,{seatId:actor.seatId,kind:"guess",effect:effect,targetId:target.seatId,
    attemptsLeft:effect==="assassin"?2:1,guessed:[]});
   broadcast();scheduleBots();return;
- case "seer":
-  actor.know[target.seatId]=target.hand[0].id;delete actor.knowVal[target.seatId];
-  notice(actor,"先知：你看到 "+target.name+" 的手牌是「"+cardLabel(target.hand[0].id)+"」。");
+ case "seer":{
+  var seerCard=handCard(target);
+  if(!seerCard){log(G,"🔮 "+actor.name+" 用先知指認 "+target.name+"，但對方目前沒有手牌可查看。");
+   setLastAction(G,actor,actor.name+" 用「2・先知」指認 "+target.name+"，但對方目前沒有手牌可查看。");
+   endAction();return;}
+  actor.know[target.seatId]=seerCard.id;delete actor.knowVal[target.seatId];
+  notice(actor,"先知：你看到 "+target.name+" 的手牌是「"+cardLabel(seerCard.id)+"」。");
   log(G,"🔮 "+actor.name+" 用先知秘密查看了 "+target.name+" 的手牌。");
   setLastAction(G,actor,actor.name+" 用「2・先知」秘密查看 "+target.name+" 的手牌。");
-  endAction();return;
- case "tax":
-  if(CARDS[target.hand[0].id].v<=1){
+  endAction();return;}
+ case "tax":{
+  var taxCard=handCard(target);
+  if(!taxCard||!CARDS[taxCard.id]){log(G,"🧾 "+actor.name+" 用稅務官指認 "+target.name+"，但對方目前沒有手牌，效果無效。");
+   setLastAction(G,actor,actor.name+" 用「2・稅務官」指認 "+target.name+"，但對方目前沒有手牌，效果無效。");
+   endAction();return;}
+  if(CARDS[taxCard.id].v<=1){
    log(G,"🧾 "+actor.name+" 用稅務官指認 "+target.name+"——手牌數值 0/1，命中！");
    setLastAction(G,actor,actor.name+" 用「2・稅務官」指認 "+target.name+"，命中（手牌數值 0/1）。");
    attemptEliminate(target,actor.seatId,function(){endAction();},{});}
   else{log(G,"🧾 "+actor.name+" 用稅務官指認 "+target.name+"——手牌不是 0/1，無事。");
    setLastAction(G,actor,actor.name+" 用「2・稅務官」指認 "+target.name+"，手牌不是 0/1，無事。");
    addNotKnow(G,target.seatId,[0,1]);endAction();}
-  return;
- case "inquisitor":
-  if(CARDS[target.hand[0].id].v>=9){
+  return;}
+ case "inquisitor":{
+  var inqCard=handCard(target);
+  if(!inqCard||!CARDS[inqCard.id]){log(G,"⚖️ "+actor.name+" 用審判官指認 "+target.name+"，但對方目前沒有手牌，效果無效。");
+   setLastAction(G,actor,actor.name+" 用「2・審判官」指認 "+target.name+"，但對方目前沒有手牌，效果無效。");
+   endAction();return;}
+  if(CARDS[inqCard.id].v>=9){
    log(G,"⚖️ "+actor.name+" 用審判官指認 "+target.name+"——手牌數值 9/10，命中！");
    setLastAction(G,actor,actor.name+" 用「2・審判官」指認 "+target.name+"，命中（手牌數值 9/10）。");
    attemptEliminate(target,actor.seatId,function(){endAction();},{});}
   else{log(G,"⚖️ "+actor.name+" 用審判官指認 "+target.name+"——手牌不是 9/10，無事。");
    setLastAction(G,actor,actor.name+" 用「2・審判官」指認 "+target.name+"，手牌不是 9/10，無事。");
    addNotKnow(G,target.seatId,[9,10]);endAction();}
-  return;
+  return;}
  case "barkeeper":case "girl":{
-  var av=CARDS[actor.hand[0].id].v,tv=CARDS[target.hand[0].id].v;
+  var cmpA=handCard(actor),cmpT=handCard(target);
+  if(!cmpA||!cmpT||!CARDS[cmpA.id]||!CARDS[cmpT.id]){
+   log(G,actor.name+" 用「"+cardLabel(effect)+"」指認 "+target.name+"，但有人目前沒有手牌，無法比較。");
+   setLastAction(G,actor,actor.name+" 用「"+cardLabel(effect)+"」指認 "+target.name+"，但有人目前沒有手牌，無法比較。");
+   endAction();return;}
+  var av=CARDS[cmpA.id].v,tv=CARDS[cmpT.id].v;
   actor.knowVal[target.seatId]=tv;target.knowVal[actor.seatId]=av;
-  log(G,(effect==="barkeeper"?"🍻 ":"👧 ")+actor.name+" 用「"+CARDS[effect].name+"」與 "+target.name+" 秘密比較手牌數值。");
+  log(G,(effect==="barkeeper"?"🍻 ":"👧 ")+actor.name+" 用「"+cardLabel(effect)+"」與 "+target.name+" 秘密比較手牌數值。");
   setLastAction(G,actor,actor.name+" 用「"+cardLabel(effect)+"」與 "+target.name+" 秘密比較手牌數值。");
   if(av===tv){notice(actor,"比較結果：平手（雙方都是 "+av+"），無人淘汰。");
    notice(target,actor.name+" 與你比較手牌，平手（雙方都是 "+av+"）。");
@@ -1255,7 +1297,10 @@ function resolveTarget(actor,effect,target,target2){
   attemptEliminate(loser,actor.seatId,function(){endAction();},{});return;}
  case "bounty":doBounty(actor,target);return;
  case "thief":{
-  var aCard=actor.hand[0],tCard=target.hand[0];
+  var aCard=handCard(actor),tCard=handCard(target);
+  if(!aCard||!tCard){log(G,"🗡️ "+actor.name+" 用竊賊指認 "+target.name+"，但有人目前沒有手牌，無法交換。");
+   setLastAction(G,actor,actor.name+" 用「7・竊賊」指認 "+target.name+"，但有人目前沒有手牌，無法交換。");
+   endAction();return;}
   actor.hand=[tCard];target.hand=[aCard];
   actor.know[target.seatId]=aCard.id;
   invalidateKnow(G,actor.seatId,null);invalidateKnow(G,target.seatId,actor.seatId);
@@ -1264,7 +1309,10 @@ function resolveTarget(actor,effect,target,target2){
   setLastAction(G,actor,actor.name+" 用「7・竊賊」與 "+target.name+" 交換手牌，並立即額外回合。");
   G.extraQueue.unshift(actor.seatId);endAction();return;}
  case "pickpocket":{
-  var c1=target.hand[0],c2=target2.hand[0];
+  var c1=handCard(target),c2=handCard(target2);
+  if(!c1||!c2){log(G,"🤏 "+actor.name+" 用扒手指認 "+target.name+" 與 "+target2.name+"，但有人目前沒有手牌，無法互換。");
+   setLastAction(G,actor,actor.name+" 用「6・扒手」指認 "+target.name+" 與 "+target2.name+"，但有人目前沒有手牌，無法互換。");
+   endAction();return;}
   target.hand=[c2];target2.hand=[c1];
   invalidateKnow(G,target.seatId,null);invalidateKnow(G,target2.seatId,null);
   log(G,"🤏 "+actor.name+" 用扒手讓 "+target.name+" 與 "+target2.name+" 互換手牌。");
@@ -1285,13 +1333,20 @@ function resolveTarget(actor,effect,target,target2){
  }}
 function doBounty(actor,target){
  var G=host;
- var card=target.hand[0];target.hand=[];
+ var card=handCard(target);
+ if(!card){ /* 防呆：對方目前沒有手牌可逼出，不產生空白牌名 */
+  log(G,"🎯 "+actor.name+" 用賞金獵人指認 "+target.name+"，但對方目前沒有手牌可公開。");
+  setLastAction(G,actor,actor.name+" 用「5・賞金獵人」指認 "+target.name+"，但對方目前沒有手牌可公開。");
+  if(drawAvailable(G))drawReplacement(target,function(){endAction();});
+  else endAction();
+  return;}
+ target.hand=[];
  target.display.push(card);
  log(G,"🎯 "+actor.name+" 用賞金獵人逼 "+target.name+" 公開手牌：「"+cardLabel(card.id)+"」。");
  setLastAction(G,actor,actor.name+" 用「5・賞金獵人」逼 "+target.name+" 公開手牌「"+cardLabel(card.id)+"」。");
  invalidateKnow(G,target.seatId,null);
  if(card.id==="mayor"||card.id==="werewolf"){
-  attemptEliminate(target,actor.seatId,function(){endAction();},{});return;}
+  attemptEliminate(target,actor.seatId,function(){endAction();},{revealedId:card.id});return;}
  if(card.id==="vampire"&&displayCountHi(target)>=2){
   setWinners(G,[target],target.name+" 被逼出吸血鬼，面前已有 "+displayCountHi(target)+" 張數值 ≥7 的牌，立即獲勝！");
   return;}
@@ -1300,15 +1355,20 @@ function doBounty(actor,target){
   setLastAction(G,actor,actor.name+" 用「5・賞金獵人」逼 "+target.name+" 公開「4・保鑣」，"+target.name+" 獲得保護。");}
  if(!drawAvailable(G)){
   log(G,"無牌可抽，"+target.name+" 淘汰。");
-  setLastAction(G,actor,actor.name+" 用「5・賞金獵人」逼 "+target.name+" 公開手牌，但無牌可抽，"+target.name+" 淘汰。");
-  attemptEliminate(target,actor.seatId,function(){endAction();},{});return;}
+  setLastAction(G,actor,actor.name+" 用「5・賞金獵人」逼 "+target.name+" 公開手牌「"+cardLabel(card.id)+"」，但無牌可抽，"+target.name+" 淘汰。");
+  attemptEliminate(target,actor.seatId,function(){endAction();},{revealedId:card.id});return;}
  drawReplacement(target,function(ok){
-  if(!ok)attemptEliminate(target,actor.seatId,function(){endAction();},{});
+  if(!ok)attemptEliminate(target,actor.seatId,function(){endAction();},{revealedId:card.id});
   else endAction();});}
 function resolveGuess(actor,pd,value){
  var G=host,target=playerById(G,pd.targetId);
  if(!target||!target.alive){G.pending=null;endAction();return;}
- var actual=CARDS[target.hand[0].id].v;
+ var targetCard=handCard(target);
+ if(!targetCard||!CARDS[targetCard.id]){ /* 防呆：沒有手牌可猜，不印空白牌名 */
+  log(G,actor.name+" 指認 "+target.name+"，但對方目前沒有手牌可猜。");
+  setLastAction(G,actor,actor.name+" 指認 "+target.name+"，但對方目前沒有手牌可猜。");
+  G.pending=null;endAction();return;}
+ var actual=CARDS[targetCard.id].v;
  pd.guessed.push(value);
  if(value===actual){
   log(G,"🎯 "+actor.name+" 猜 "+target.name+" 的手牌數值是 "+value+"——猜中！");
@@ -1322,7 +1382,7 @@ function resolveGuess(actor,pd,value){
   pd.attemptsLeft--;
   setPending(G,pd);broadcast();scheduleBots();return;}
  G.pending=null;
- if(target.hand[0].id==="spy"){
+ if(targetCard.id==="spy"){
   setPending(G,{seatId:target.seatId,kind:"spy",attackerId:actor.seatId});
   notice(target,actor.name+" 猜錯你的數值！你手持間諜，可以公開反擊："+actor.name+" 淘汰，其手牌蓋著交給你。");
   broadcast();scheduleBots();return;}
@@ -1330,10 +1390,16 @@ function resolveGuess(actor,pd,value){
 function spyResolve(pd,use){
  var G=host,holder=playerById(G,pd.seatId),attacker=playerById(G,pd.attackerId);
  G.pending=null;
- if(!use||!holder.alive||!attacker.alive){
-  log(G,holder.name+" 沒有發動間諜反擊。");
-  setLastAction(G,holder,holder.name+" 沒有發動間諜反擊。");endAction();return;}
- var spyCard=holder.hand[0];holder.hand=[];
+ if(!use||!holder||!attacker||!holder.alive||!attacker.alive){
+  if(holder){log(G,holder.name+" 沒有發動間諜反擊。");
+   setLastAction(G,holder,holder.name+" 沒有發動間諜反擊。");}
+  endAction();return;}
+ var spyCard=handCard(holder);
+ if(!spyCard||spyCard.id!=="spy"){ /* 防呆：手上已無間諜，不公開空白牌 */
+  log(G,holder.name+" 目前沒有間諜可公開反擊。");
+  setLastAction(G,holder,holder.name+" 目前沒有間諜可公開反擊。");
+  endAction();return;}
+ holder.hand=[];
  holder.display.push(spyCard);
  log(G,"🕵️ "+holder.name+" 公開間諜反擊！"+attacker.name+" 淘汰，手牌蓋著交給 "+holder.name+"。");
  setLastAction(G,holder,holder.name+" 公開「7・間諜」反擊，"+attacker.name+" 淘汰。");
@@ -1342,14 +1408,18 @@ function spyResolve(pd,use){
   setPending(G,{seatId:attacker.seatId,kind:"alchemist",causeId:holder.seatId,
    resume:{kind:"spyHolder",seatId:holder.seatId}});
   broadcast();scheduleBots();return;}
- var taken=attacker.hand[0];attacker.hand=[];
+ var taken=handCard(attacker);attacker.hand=[];
  attacker.alive=false;attacker.protected=false;
- holder.hand=[taken];
+ if(taken)holder.hand=[taken];
  invalidateKnow(G,holder.seatId,null);invalidateKnow(G,attacker.seatId,null);
- setEvent(G,"elim","💀 "+attacker.name+" 被間諜反擊淘汰！手牌不公開，成為 "+holder.name+" 的新手牌。");
- if(taken.id==="schemer"){
+ /* 攻擊者手牌依規則不公開：只寫不公開，不寫牌名，更不能是空白 */
+ setEvent(G,"elim",taken
+  ?"💀 "+attacker.name+" 被間諜反擊淘汰！手牌不公開，成為 "+holder.name+" 的新手牌。"
+  :"💀 "+attacker.name+" 被間諜反擊淘汰！目前沒有手牌可交給 "+holder.name+"。");
+ if(taken&&taken.id==="schemer"){
   log(G,"謀士反擊！"+holder.name+" 也一同淘汰。");
   attemptEliminate(holder,attacker.seatId,function(){endAction();},{});return;}
+ if(!taken){drawReplacement(holder,function(){endAction();});return;}
  endAction();}
 function servantResolve(pd,use){
  var G=host,actor=playerById(G,pd.seatId);
@@ -1443,7 +1513,7 @@ function hostHandleAction(seatId,a){
   return;
  case "target":
   if(a.type==="skip"&&pd.allowSkip){
-   log(G,me.name+" 選擇不發動「"+CARDS[pd.effect].name+"」。");
+   log(G,me.name+" 選擇不發動「"+cardLabel(pd.effect)+"」。");
    setLastAction(G,me,me.name+" 打出「"+cardLabel(pd.effect)+"」，選擇不發動效果。");
    G.pending=null;endAction();return;}
   if(a.type==="target"){
@@ -2611,12 +2681,16 @@ function logHTML(v){
  v.log.map(function(m){return '<div>'+esc(m)+'</div>';}).join("")+'</div></div>';}
 function chipHTML(id,extra){
  var c=CARDS[id];
+ if(!c)return '<span class="minicard" style="background:#39418a"><span class="v">?</span>未公開的牌</span>';
  var cls="minicard"+((id==="mayor"||id==="werewolf")?" danger":"")+(extra||"");
  return '<button type="button" class="'+cls+'" style="background:'+CARD_STYLE[id][0]+
   '" title="'+esc(c.desc)+'" aria-label="'+esc(cardLabel(id))+'，點看技能" onclick="uiShowCard(\''+id+'\')">'+
   '<span class="v">'+c.v+'</span><span class="mi">'+iconSVG(id,20)+'</span>'+c.name+'</button>';}
 function bigCardHTML(id,onclick,actText){
  var c=CARDS[id];
+ if(!c)return '<div class="bigcard" style="background:linear-gradient(165deg,#39418a,#232a5e)">'+
+  '<div class="top"><span class="val">?</span><span class="cname">未公開的牌</span></div>'+
+  '<div class="eff">這張牌目前不公開。</div></div>';
  var cls="bigcard"+((id==="mayor"||id==="werewolf")?" danger":"");
  var inner='<span class="cnt">共 '+c.count+' 張</span>'+
   '<div class="top"><span class="val">'+c.v+'</span><span class="cname">'+c.name+'</span></div>'+
@@ -2642,7 +2716,7 @@ function pendingPrompt(v){
  case "centerPick":return {title:who+"拿中央牌",instr:mine?"點選中央 3 張蓋牌之一拿起來看。":"等待 "+who+" 拿中央牌…"};
  case "centerReturn":return {title:who+"決定保留哪張",instr:mine?"點選要保留的手牌，另一張蓋回中央原位。":"等待 "+who+" 換牌…"};
  case "target":{
-  var eff=CARDS[pd.effect].name;
+  var eff=cardName(pd.effect);
   return {title:who+"發動「"+eff+"」",
    instr:mine?(pd.effect==="pickpocket"?"依序點選 2 名玩家互換手牌。"+(client.ui.target?"（已選 "+nameOf(client.ui.target)+"，再選 1 名）":""):
     pd.effect==="witch"?"點選 1 名淘汰者復活。":"點選 1 名玩家作為目標。"+(pd.allowSkip?"也可以選擇不發動。":""))
@@ -2754,7 +2828,7 @@ function playerSeatHTML(v,p,pd){
   (p.witchToken?'<span class="badge">🧙 女巫標記</span>':'')+
   (isWinner?'<span class="badge turnb">🏆 獲勝</span>':'');
  var display=p.display.length?p.display.map(function(id){
-   var graveBtn=pd&&pd.kind==="gravePick"&&pd.seatId===v.mySeatId&&
+   var graveBtn=pd&&pd.kind==="gravePick"&&pd.seatId===v.mySeatId&&CARDS[id]&&
     pd.options.some(function(o){return o.seatId===p.seatId&&o.cardId===id;});
    if(graveBtn){
     var opt=pd.options.filter(function(o){return o.seatId===p.seatId&&o.cardId===id;})[0];
@@ -2841,11 +2915,11 @@ function renderGame(v){
   Object.keys(v.myKnow.know).forEach(function(sid){
    if(sid===v.mySeatId)return;
    var p=v.players.filter(function(x){return x.seatId===sid;})[0];
-   if(p&&p.alive)infos.push(p.name+" 的手牌是「"+cardLabel(v.myKnow.know[sid])+"」");});
+   if(p&&p.alive&&v.myKnow.know[sid])infos.push(p.name+" 的手牌是「"+cardLabel(v.myKnow.know[sid])+"」");});
   Object.keys(v.myKnow.knowVal).forEach(function(sid){
    if(sid===v.mySeatId||v.myKnow.know[sid])return;
    var p=v.players.filter(function(x){return x.seatId===sid;})[0];
-   if(p&&p.alive)infos.push(p.name+" 的手牌數值是 "+v.myKnow.knowVal[sid]);});
+   if(p&&p.alive&&v.myKnow.knowVal[sid]!=null)infos.push(p.name+" 的手牌數值是 "+v.myKnow.knowVal[sid]);});
   v.myKnow.centerKnow.forEach(function(id,i){
    if(id)infos.push("中央第 "+(i+1)+" 張是「"+cardLabel(id)+"」");});
   if(infos.length)html+='<div class="kv">'+infos.map(function(t){
