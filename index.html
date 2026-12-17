@@ -468,6 +468,13 @@ border-radius:12px;background:var(--panel2);color:var(--ink);font:inherit;line-h
 @media(max-width:760px) and (orientation:portrait){
 .ts-actions{grid-template-columns:1fr}
 .bubble{border-radius:18px}}
+/* 手機／窄欄：玩家名字一律橫排，手牌與分數標籤放不下就換到下一行，
+   不把名字和說明擠成一字一行的直排 */
+@media(max-width:980px),(orientation:landscape) and (max-height:520px){
+.ts-prow{flex-wrap:wrap}
+.ts-pinfo{flex:1 1 8.5em;min-width:min(8.5em,calc(100% - 50px))}
+.ts-pname,.ts-pmeta{overflow-wrap:break-word}
+.player .grow{flex:1 1 8.5em;min-width:min(8.5em,calc(100% - 40px))}}
 </style>
 
 </head>
