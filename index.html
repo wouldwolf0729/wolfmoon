@@ -1,28 +1,32 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-theme="light">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>狼月 Wolfmoon</title>
+<script>(function(){var t="light";try{var q=new URLSearchParams(location.search).get("theme");
+if(q==="light"||q==="dark"){t=q;localStorage.setItem("bg-theme",t);}
+else if(localStorage.getItem("bg-theme")==="dark")t="dark";}catch(e){}
+document.documentElement.setAttribute("data-theme",t);})();</script>
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#e9eaf6;--panel:#f7f7fd;--panel2:#eef0fa;--ink:#1c2140;--muted:#5b6285;--line:#c6cbe6;
+:root{--bg:#f4f5fb;--panel:#ffffff;--panel2:#eef0fa;--ink:#11142b;--muted:#454c73;--line:#c6cbe6;
 --navy:#232a5e;--navy2:#39418a;--gold:#8a5f00;--gold-soft:#f6e7bd;--soft:#e3e6f7;--red:#b71c1c;--green:#2e7d32;
 --shadow:0 2px 14px rgba(35,42,94,.16);--sticky:rgba(247,247,253,.97)}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1026;--panel:#181d3d;--panel2:#1f2650;--ink:#eceeff;--muted:#a7add6;
+:root[data-theme="dark"]{--bg:#04050d;--panel:#10142e;--panel2:#161c3d;--ink:#ffffff;--muted:#c6ccff;
 --line:#39418a;--navy:#aeb6ff;--navy2:#c6ccff;--gold:#e9c46a;--gold-soft:#4a3a14;--soft:#232a5e;--red:#ef9a9a;
---green:#81c784;--shadow:0 2px 14px rgba(0,0,0,.55);--sticky:rgba(24,29,61,.97)}}
+--green:#81c784;--shadow:0 2px 14px rgba(0,0,0,.55);--sticky:rgba(16,20,46,.97)}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);
 font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
 padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 button,input,select,summary{min-height:2.25rem;font:inherit}button{cursor:pointer}
-.wrap{max-width:1120px;margin:0 auto;padding:12px 12px 48px}
-.wrap.room-wrap{padding-top:54px}
+.wrap{max-width:1120px;margin:0 auto;padding:56px 12px 48px}
+.wrap.room-wrap{padding-top:56px}
 h1,h2,h3{font-family:"Noto Serif TC",serif;margin:0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px;margin-top:14px}
 .card>h2{font-size:1.15rem;margin-bottom:10px}.muted{color:var(--muted)}.small{font-size:.86rem}
@@ -39,7 +43,7 @@ background:var(--panel2);color:var(--ink);font-size:1.05rem;min-height:48px}
 label.fld{display:block;font-weight:700;margin:12px 0 6px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grow{flex:1 1 auto;min-width:0}
 .err{background:#fdecea;color:#8e1414;border:1px solid #f3b8b3;border-radius:12px;padding:11px 14px;margin-top:14px;font-weight:700}
-@media(prefers-color-scheme:dark){.err{background:#3d1a24;color:#ffcdd2;border-color:#7a3049}}
+:root[data-theme="dark"] .err{background:#3d1a24;color:#ffcdd2;border-color:#7a3049}
 .notice{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-top:14px;font-weight:700;line-height:1.65}
 .note{color:var(--muted);font-size:.88rem;line-height:1.65;margin:12px 0 0}
 .banner{margin-top:6px;border-radius:18px;color:#eef0ff;padding:22px 26px 18px;position:relative;overflow:hidden;
@@ -47,7 +51,7 @@ background:linear-gradient(160deg,#0d1233 0%,#232a5e 58%,#3a2a63 115%);box-shado
 .banner h1{font-size:2.7rem;letter-spacing:.34em;color:#fff;position:relative;z-index:2}
 .banner .en{letter-spacing:.44em;font-weight:900;color:#e9c46a;font-size:.85rem;margin-top:2px;position:relative;z-index:2}
 .banner p{margin:10px 0 0;line-height:1.7;color:#ccd2f5;max-width:590px;position:relative;z-index:2}
-.banner .scene{position:absolute;right:0;bottom:0;width:340px;max-width:52vw;pointer-events:none}
+.banner .scene{position:absolute;right:0;bottom:0;width:340px;max-width:52vw;pointer-events:none;opacity:.4;z-index:0}
 @media(max-width:640px){.banner h1{font-size:2.1rem}.banner{padding:18px 18px 14px}
 .banner p{max-width:62%}.banner .scene{width:210px}}
 .home-grid,.room-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
@@ -82,8 +86,8 @@ background:var(--soft);color:var(--navy2);border:1px solid var(--line);vertical-
 .badge.warn{background:#fdecea;color:#8e1414}
 .badge.turnb{background:var(--gold-soft);color:#6d4c00;border-color:var(--gold)}
 .badge.prot{background:#e3f2e4;color:#1e5c24;border-color:#9ccc9f}
-@media(prefers-color-scheme:dark){.badge.warn{background:#3d1a24;color:#ffcdd2}
-.badge.turnb{color:#ffe1a1}.badge.prot{background:#1d3520;color:#a5d6a7;border-color:#3d6b42}}
+:root[data-theme="dark"] .badge.warn{background:#3d1a24;color:#ffcdd2}
+:root[data-theme="dark"] .badge.turnb{color:#ffe1a1}:root[data-theme="dark"] .badge.prot{background:#1d3520;color:#a5d6a7;border-color:#3d6b42}
 .conn{display:inline-flex;align-items:center;gap:5px;font-weight:700}
 .conn i{width:9px;height:9px;border-radius:50%;background:var(--green);display:inline-block}
 .conn.off{color:var(--red)}.conn.off i{background:var(--red)}
@@ -109,8 +113,8 @@ border-radius:9px;border:2px dashed rgba(255,255,255,.4);color:#a7add6;font-weig
 background:var(--soft);border:1.5px solid var(--line)}
 .event.elim{background:#fdecea;border-color:#f3b8b3;color:#8e1414}
 .event.win{background:var(--gold-soft);border-color:var(--gold);color:#6d4c00;font-size:1.12rem}
-@media(prefers-color-scheme:dark){.event.elim{background:#3d1a24;color:#ffcdd2;border-color:#7a3049}
-.event.win{color:#ffe1a1}}
+:root[data-theme="dark"] .event.elim{background:#3d1a24;color:#ffcdd2;border-color:#7a3049}
+:root[data-theme="dark"] .event.win{color:#ffe1a1}
 @keyframes pop{0%{transform:scale(.92)}55%{transform:scale(1.04)}100%{transform:scale(1)}}
 .event.pop{animation:pop .45s ease}
 @media(prefers-reduced-motion:reduce){.event.pop{animation:none}}
@@ -126,7 +130,7 @@ border-radius:9px;padding:4px 9px;font-weight:700;font-size:.88rem;min-height:32
 .chip .v{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:50%;
 background:#2c3478;color:#fff;font-weight:900;font-size:.8rem}
 .chip.hi{border-color:var(--gold);background:var(--gold-soft);color:#5e4300}
-@media(prefers-color-scheme:dark){.chip.hi{color:#ffe9a8}}
+:root[data-theme="dark"] .chip.hi{color:#ffe9a8}
 .chip.danger{border-color:var(--red);color:var(--red)}
 .chip.protchip{transform:rotate(-4deg);border-color:var(--green)}
 button.chip{cursor:pointer}
@@ -171,7 +175,7 @@ color:#fff;font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.15rem}
 .countcell .cm b{color:var(--ink)}
 .countcell .mine-tag{display:inline-block;margin-top:3px;border:1.5px solid var(--gold);background:var(--gold-soft);
 color:#6d4c00;border-radius:999px;padding:0 8px;font-size:.72rem;font-weight:900}
-@media(prefers-color-scheme:dark){.countcell .mine-tag{color:#ffe1a1}}
+:root[data-theme="dark"] .countcell .mine-tag{color:#ffe1a1}
 .countcell .cskill{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);align-self:stretch;
 text-align:left;font-size:.8rem;line-height:1.55;color:var(--ink);overflow-wrap:anywhere;word-break:break-word}
 .countcell.zero{opacity:.6;filter:grayscale(.7)}
@@ -197,7 +201,7 @@ color:var(--ink);font-weight:900;font-size:1.05rem}
 .log{max-height:330px;overflow-y:auto;line-height:1.65;font-size:.93rem}
 .log div{padding:4px 0;border-bottom:1px dashed var(--line)}
 .priv{background:var(--gold-soft);color:#5e4300;border:1.5px solid var(--gold);border-radius:14px;padding:13px 16px;margin-top:14px;line-height:1.7;font-weight:700}
-@media(prefers-color-scheme:dark){.priv{color:#ffe9a8}}
+:root[data-theme="dark"] .priv{color:#ffe9a8}
 .kv{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .hint-overlay{position:fixed;inset:0;z-index:120;background:rgba(10,13,38,.62);display:flex;
 align-items:center;justify-content:center;padding:14px}
@@ -219,7 +223,7 @@ width:54px;height:58px;line-height:1.15}
 .hint-sheet{max-height:92dvh;padding:13px}}
 
 /* ===== SCOUT 式全版牌桌（月夜主題） ===== */
-.wrap.game-wrap{max-width:none;padding:46px 0 44px}
+.wrap.game-wrap{max-width:none;padding:56px 0 44px}
 .table-screen{position:relative;color:#eef0ff;padding:10px 12px 14px;overflow:hidden;
 background:
  radial-gradient(620px 320px at 88% -12%,rgba(233,196,106,.38),transparent 62%),
@@ -255,9 +259,9 @@ align-items:start;position:relative;z-index:2}
 .avatar{width:42px;height:42px;border-radius:50%;border:2.5px solid #fff;flex:0 0 auto;
 display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:1.05rem;color:#fff;
 text-shadow:0 1px 3px rgba(0,0,0,.55)}
-.ts-pinfo{flex:1 1 auto;min-width:0;overflow:hidden}
-.ts-pname{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ts-pmeta{font-size:.76rem;color:#c6ccff;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ts-pinfo{flex:1 1 auto;min-width:0}
+.ts-pname{font-weight:900;overflow-wrap:anywhere;line-height:1.35}
+.ts-pmeta{font-size:.76rem;color:#c6ccff;line-height:1.45;overflow-wrap:anywhere}
 .scorepill{background:#05081f;border:1px solid rgba(233,196,106,.5);border-radius:999px;padding:3px 8px;
 font-weight:900;font-size:.78rem;color:#ffe1a1;white-space:nowrap;flex:0 0 auto}
 .ts-display{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
@@ -374,14 +378,15 @@ border:1px solid rgba(233,196,106,.4);box-shadow:0 4px 18px rgba(5,8,31,.45)}
 /* ===== 統一標準：右上角小按鈕 / 複製 / 提示 / 對比 / 響應式 ===== */
 html,body{overflow-x:clip}
 img,svg{max-width:100%}
-.topbar{position:fixed;top:0;right:0;z-index:300;display:flex;gap:6px;align-items:center;
+.topbar{position:fixed;top:0;left:0;right:0;z-index:300;display:flex;gap:6px;align-items:center;justify-content:flex-end;
+background:var(--bg);border-bottom:1px solid var(--line);
 padding:calc(6px + env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) 6px 8px}
 .topbar button{min-height:32px;padding:4px 11px;border-radius:999px;font-size:.8rem;font-weight:900;
 border:1.5px solid var(--line);background:var(--panel);color:var(--ink);box-shadow:var(--shadow);cursor:pointer}
 .topbar button.danger{border-color:var(--red);color:var(--red)}
 .copybtn{min-height:32px;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:900;cursor:pointer;
 border:1.5px solid var(--gold);background:var(--gold-soft);color:#5e4300}
-@media(prefers-color-scheme:dark){.copybtn{color:#ffe9a8}}
+:root[data-theme="dark"] .copybtn{color:#ffe9a8}
 .ts-meta .copybtn{margin-left:4px;vertical-align:1px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);z-index:400;max-width:min(92vw,520px);
 bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -389,7 +394,7 @@ background:#1c2140;color:#fff;border:1.5px solid #e9c46a;border-radius:999px;pad
 font-weight:900;text-align:center;box-shadow:0 6px 22px rgba(0,0,0,.4);line-height:1.5}
 .noticebar{margin-top:12px;background:var(--gold-soft);color:#5e4300;border:1.5px solid var(--gold);
 border-radius:12px;padding:10px 14px;font-weight:900;line-height:1.6}
-@media(prefers-color-scheme:dark){.noticebar{color:#ffe9a8}}
+:root[data-theme="dark"] .noticebar{color:#ffe9a8}
 .table-screen .noticebar{margin:10px 2px 0}
 .confirm-sheet{max-width:420px}
 .confirm-sheet p{line-height:1.7;color:var(--ink)}
@@ -399,6 +404,70 @@ border-radius:12px;padding:10px 14px;font-weight:900;line-height:1.6}
 .ts-display button.minicard{font:inherit}
 @media(max-width:480px){.topbar button{padding:4px 9px;font-size:.76rem}
 .roomline{gap:7px}.roomcode{font-size:1.12rem}}
+
+/* ===== 主題：淺色白底黑字 / 深色黑底白字（跟總站 bg-theme） ===== */
+.removed-note{color:#c6ccff}
+:root[data-theme="light"] .removed-note{color:#454c73}
+:root[data-theme="light"] .banner{background:linear-gradient(160deg,#ffffff 0%,#eef0fa 58%,#e6e2f5 115%);color:#11142b;border:1px solid var(--line)}
+:root[data-theme="light"] .banner h1{color:#11142b}
+:root[data-theme="light"] .banner .en{color:#8a5f00}
+:root[data-theme="light"] .banner p{color:#2c3257}
+:root[data-theme="light"] .table{background:linear-gradient(165deg,#ffffff 0%,#eef0fa 62%,#e6e2f5 130%);color:#11142b;border:1px solid var(--line)}
+:root[data-theme="light"] .deckchip{background:#fff;border-color:#9aa3cc;color:#11142b}
+:root[data-theme="light"] .table-screen{color:#11142b;background:linear-gradient(165deg,#ffffff 0%,#eef0fa 55%,#e6e2f5 130%)}
+:root[data-theme="light"] .ts-round{background:#fff;border-color:#c6cbe6}
+:root[data-theme="light"] .ts-round .r-lab{color:#454c73}
+:root[data-theme="light"] .ts-round .r-num{color:#8a5f00}
+:root[data-theme="light"] .ts-round .r-mode{color:#11142b}
+:root[data-theme="light"] .ts-banner{background:#fff;border-color:#c6cbe6}
+:root[data-theme="light"] .ts-phase{color:#11142b}
+:root[data-theme="light"] .ts-meta{color:#2c3257}
+:root[data-theme="light"] .ts-meta b{color:#11142b}
+:root[data-theme="light"] .ts-player{background:#fff;border-color:#c6cbe6}
+:root[data-theme="light"] .ts-player.me{border-color:#8a5f00}
+:root[data-theme="light"] .ts-player.me .ts-pname{color:#8a5f00}
+:root[data-theme="light"] .ts-player.turn{background:#fdf3d7;border-color:#8a5f00}
+:root[data-theme="light"] .ts-pmeta{color:#454c73}
+:root[data-theme="light"] .ts-display .none{color:#454c73}
+:root[data-theme="light"] .center-label{color:#8a5f00}
+:root[data-theme="light"] .ts-box{background:#fff;border-color:#c6cbe6}
+:root[data-theme="light"] .ts-box .b-lab{color:#454c73}
+:root[data-theme="light"] .ts-box .b-val{color:#11142b}
+:root[data-theme="light"] .moonslot{border-color:#9aa3cc;color:#454c73}
+:root[data-theme="light"] .moonslot .moonico{color:#454c73}
+:root[data-theme="light"] .moonslot.on{background:#f6e7bd;border-color:#8a5f00;color:#5e4300}
+:root[data-theme="light"] .moonslot.on .moonico{color:#8a5f00}
+:root[data-theme="light"] .act-note{background:#fff;color:#11142b;border-color:#8a5f00}
+:root[data-theme="light"] .act-note .act-txt small{color:#454c73}
+:root[data-theme="light"] .act-btn.danger{background:#fff;color:#b71c1c;border-color:#b71c1c}
+:root[data-theme="light"] .act-btn.danger .act-txt small{color:#8e1414}
+:root[data-theme="light"] .ts-hand{background:#fff;border-color:#c6cbe6;box-shadow:var(--shadow)}
+:root[data-theme="light"] .ts-hand-head .h-title{color:#11142b}
+:root[data-theme="light"] .ts-hand .muted{color:#454c73}
+:root[data-theme="light"] .noticebar{color:#5e4300}
+/* 空白筆記 */
+.mynote textarea{width:100%;min-height:96px;resize:vertical;padding:11px 13px;border:1.5px solid var(--line);
+border-radius:12px;background:var(--panel2);color:var(--ink);font:inherit;line-height:1.65}
+.mynote textarea::placeholder{color:var(--muted)}
+/* 手機橫式（矮螢幕）：維持三欄、不遮字 */
+@media(orientation:landscape) and (max-height:520px){
+.wrap.game-wrap{padding-top:52px}
+.table-screen{padding:8px 10px 10px}
+.ts-main{grid-template-columns:210px minmax(0,1fr) 210px;gap:10px;margin-top:9px}
+.ts-players{display:flex;flex-direction:column;gap:6px;max-height:calc(100dvh - 300px);overflow-y:auto;padding-right:2px}
+.ts-actions{display:flex;flex-direction:column;gap:7px}
+.ts-phase{font-size:1.1rem}.ts-meta{font-size:.8rem;line-height:1.45}
+.ts-round{width:70px}.ts-round .r-num{font-size:1.3rem}
+.center-back{width:72px;height:100px}button.center-back{min-height:100px}
+.center-label{margin-top:8px}.center-cards{margin-top:7px}
+.ts-table-row{margin-top:9px}
+.ts-hand{margin-top:9px;padding:9px 12px 12px}
+.ts-hand .bigcard{width:128px;min-height:164px;padding:9px}
+.ts-hand .bigcard .icon svg{width:32px;height:32px}
+.act-btn,.act-note{min-height:50px}}
+@media(max-width:760px) and (orientation:portrait){
+.ts-actions{grid-template-columns:1fr}
+.bubble{border-radius:18px}}
 </style>
 
 </head>
@@ -1895,6 +1964,7 @@ function uiCopyInvite(){
   encodeURIComponent(inviteCode()),
   "已複製邀請連結，朋友打開會自動帶入房間碼");}
 function clearClientNotes(){
+ client.noteText="";
  client.ui.target=null;client.ui.target2=null;client.ui.guess=null;
  client.ui.showHint=false;client.ui.cardInfo=null;client.seenNoticeId=0;}
 function uiShowCard(id){client.ui.cardInfo=id;render();}
@@ -2249,12 +2319,25 @@ function segHTML(options,current,fn){
   var on=(o[0]===current);
   return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="'+fn+'('+arg+')">'+o[1]+'</button>';
  }).join("")+'</div>';}
+function themeBtnHTML(){
+ var dark=document.documentElement.getAttribute("data-theme")==="dark";
+ return '<button type="button" aria-label="切換淺色／深色主題" onclick="uiToggleTheme()">'+
+  (dark?"☀️ 淺色":"🌙 深色")+'</button>';}
+function uiToggleTheme(){
+ var next=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
+ document.documentElement.setAttribute("data-theme",next);
+ try{localStorage.setItem("bg-theme",next);}catch(e){}
+ render();}
+function noteHTML(){
+ return '<section class="card mynote"><h2>我的筆記</h2>'+
+  '<textarea id="myNote" placeholder="私人筆記，只有自己看得到；下一局自動刪掉" '+
+  'oninput="client.noteText=this.value">'+esc(client.noteText||"")+'</textarea></section>';}
 function topbarHTML(){
- if(!client.mode||!client.view)return "";
- var isHost=client.mode==="host";
- return '<div class="topbar">'+
-  (isHost?'<button type="button" class="danger" onclick="uiConfirm(\'abort\')">中止</button>':'')+
-  '<button type="button" class="danger" onclick="uiConfirm(\'leave\')">離開</button></div>';}
+ var btns=themeBtnHTML();
+ if(client.mode&&client.view){
+  if(client.mode==="host")btns+='<button type="button" class="danger" onclick="uiConfirm(\'abort\')">中止</button>';
+  btns+='<button type="button" class="danger" onclick="uiConfirm(\'leave\')">離開</button>';}
+ return '<div class="topbar">'+btns+'</div>';}
 function copyBtnsHTML(){
  if(client.solo||!client.code||client.code==="單人")return "";
  return '<button type="button" class="copybtn" onclick="uiCopyCode()">複製房間碼</button>'+
@@ -2603,7 +2686,7 @@ function renderGame(v){
   html+='<span class="moonslot'+(on?' on':'')+'"><span class="moonico">'+(on?'🌕':'☾')+'</span>'+MOONS[m].name+'</span>';});
  html+='</div></div></div>';
  if(v.removed.length)
-  html+='<p class="note" style="color:#c6ccff">移出場外：'+v.removed.map(cardLabel).join("、")+'</p>';
+  html+='<p class="note removed-note">移出場外：'+v.removed.map(cardLabel).join("、")+'</p>';
  html+='</section><aside class="ts-actions" aria-label="操作">'+controlsHTML(v)+'</aside></div>';
  /* 底部手牌區 */
  html+='<div class="ts-hand"><div class="ts-hand-head"><span class="h-title">你的手牌（'+
@@ -2641,7 +2724,7 @@ function renderGame(v){
    return '<span class="chip hi">🔒 '+esc(t)+'</span>';}).join("")+'</div>';}
  html+='</div></div>';
  /* 牌桌下方：計數表 / 紀錄 / 規則 */
- html+='<div class="below-wrap">'+countHTML(v)+logHTML(v)+rulesHTML(v)+'</div>';
+ html+='<div class="below-wrap">'+noteHTML()+countHTML(v)+logHTML(v)+rulesHTML(v)+'</div>';
  if(client.ui.showHint)html+=hintModalHTML(v);
  return html;}
 function render(){
@@ -2657,14 +2740,20 @@ function render(){
   if(client.lastRound!==null&&v.round!==client.lastRound)clearClientNotes();
   client.lastRound=v.round;
   if(v.phase==="lobby"){client.ui.target=null;client.ui.guess=null;client.ui.showHint=false;}}
+ var noteEl=document.getElementById("myNote");
+ var noteFocus=noteEl&&document.activeElement===noteEl;
+ var noteSel=noteFocus?[noteEl.selectionStart,noteEl.selectionEnd]:null;
+ if(noteEl)client.noteText=noteEl.value;
  var sheet=document.querySelector?document.querySelector(".hint-sheet"):null;
  var sheetScroll=sheet?sheet.scrollTop:0;
  if(!client.mode||!v){client.ui.showHint=false;app.className="wrap";
-  app.innerHTML=renderHome()+overlaysHTML();return;}
+  app.innerHTML=topbarHTML()+renderHome()+overlaysHTML();return;}
  if(v.phase==="lobby"){client.ui.showHint=false;
   app.className="wrap room-wrap";app.innerHTML=topbarHTML()+renderLobby(v)+overlaysHTML();return;}
  app.className="wrap game-wrap";app.innerHTML=topbarHTML()+renderGame(v)+overlaysHTML();
  /* 對局進行中畫面會重繪，保留提示面板的捲動位置，讀到一半不跳回頂部 */
+ if(noteFocus){var n2=document.getElementById("myNote");
+  if(n2){n2.focus();try{n2.setSelectionRange(noteSel[0],noteSel[1]);}catch(e){}}}
  if(sheetScroll&&document.querySelector){
   var sheet2=document.querySelector(".hint-sheet");
   if(sheet2)sheet2.scrollTop=sheetScroll;}}
