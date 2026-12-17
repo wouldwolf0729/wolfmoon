@@ -603,10 +603,10 @@ var BOT_DIFF_DESC={
  hard:"用卡牌計數表剩餘張數推理，保留關鍵牌，依月亮進度調整策略。",
  expert:"完整計數推理，圍繞狼人、吸血鬼、存活與最高值等勝負條件做最佳決策。"};
 function diffLabel(d){return BOT_DIFFS[d]||BOT_DIFFS.medium;}
-var BOT_SPEEDS={slow:"慢",medium:"中",fast:"快"};
+var BOT_SPEEDS={xslow:"超慢（思考3倍）",slow:"慢（思考2倍）",medium:"中（思考1倍）",fast:"快（思考0.5倍）"};
 function speedLabel(v){return BOT_SPEEDS[v]||BOT_SPEEDS.medium;}
 function botSpeed(G){var v=G&&G.settings?G.settings.botSpeed:null;return BOT_SPEEDS[v]?v:"medium";}
-function botSpeedMult(G){var v=botSpeed(G);return v==="slow"?2:(v==="fast"?0.4:1);}
+function botSpeedMult(G){var v=botSpeed(G);return v==="xslow"?3:(v==="slow"?2:(v==="fast"?0.5:1));}
 function hasBotsView(v){return !!(v&&v.players&&v.players.some(function(p){return p.isBot;}));}
 function botDifficulty(G){
  var d=G&&G.settings?G.settings.botDifficulty:null;
@@ -631,23 +631,6 @@ function handCard(p){return p&&p.hand&&p.hand[0]?p.hand[0]:null;}
 /* 最後防線：任何紀錄／行動／通知文字若仍出現空的「」，換成「未公開的牌」。 */
 function cleanCardText(t){return String(t==null?"":t).replace(/「\s*」/g,"「未公開的牌」");}
 function pickRandom(a){return a[Math.floor(Math.random()*a.length)];}
-/* 連線錯誤一律轉中文顯示，絕不把英文原始錯誤碼露給玩家。 */
-function joinErrorText(type,code){
- if(type==="network"||type==="server-error"||type==="socket-error"||
-    type==="socket-closed"||type==="disconnected")
-  return "連線失敗，請檢查網路後再試一次，或請朋友重新開房。";
- if(type==="browser-incompatible")
-  return "這個瀏覽器不支援連線功能，請換一個瀏覽器再試。";
- return "找不到房間 "+code+"，請確認房間碼是否正確，或請朋友重新開房。";}
-function peerErrorText(type){
- if(type==="browser-incompatible")
-  return "這個瀏覽器不支援連線功能，請換一個瀏覽器再試。";
- if(type==="network"||type==="server-error"||type==="socket-error"||
-    type==="socket-closed"||type==="disconnected")
-  return "房間連線中斷，請檢查網路；恢復後會自動重新連線，若一直不行請重新整理再試。";
- return "房間連線發生問題，請重新整理後再試。";}
-function chineseOr(msg,fallback){
- return (msg&&/[\u3400-\u9fff]/.test(msg))?msg:fallback;}
 
 var client={mode:null,myName:"",code:"",peer:null,hostConn:null,conns:{},mySeatId:null,
  view:null,error:"",joining:false,solo:false,seenEventId:0,seenNoticeId:0,
@@ -722,9 +705,8 @@ function tryOpenPeer(attempt){
  peer.on("connection",function(conn){hostOnConnection(conn);});
  peer.on("disconnected",function(){try{peer.reconnect();}catch(e){}});
  peer.on("error",function(err){
-  if(client.mode!=="host"||client.peer!==peer)return;
   if(err&&err.type==="unavailable-id"&&attempt<6){try{peer.destroy();}catch(e){}tryOpenPeer(attempt+1);}
-  else{client.error=peerErrorText(err&&err.type);render();}
+  else if(client.mode==="host"){client.error="房間連線發生問題（"+(err&&err.type||"未知")+"），請重新整理後再試。";render();}
  });}
 function hostOnConnection(conn){
  conn.on("data",function(data){
@@ -2149,37 +2131,11 @@ function uiShowCard(id){client.ui.cardInfo=id;render();}
 function uiCloseCard(){client.ui.cardInfo=null;render();}
 function uiConfirm(kind){client.ui.confirm=kind;render();}
 function uiCancelConfirm(){client.ui.confirm=null;render();}
-/* 離開回首頁不重新整理：保留名字與機器人難度／速度選擇，
-   只拆掉本局連線與狀態；其他真人照常自動接手或託管，不受影響。 */
-function leaveToHome(){
- if(client.myName)client.home.name=client.myName;
- if(client.mode==="host"&&client.view&&client.view.settings){
-  if(BOT_DIFFS[client.view.settings.botDifficulty])
-   client.home.difficulty=client.view.settings.botDifficulty;
-  if(BOT_SPEEDS[client.view.settings.botSpeed])
-   client.home.speed=client.view.settings.botSpeed;}
- cancelCountdown();botToken++;
- if(botTimer){clearTimeout(botTimer);botTimer=null;}
- var peer=client.peer,hostConn=client.hostConn,conns=client.conns;
- host=null;client.mode=null;client.view=null;client.peer=null;
- client.hostConn=null;client.conns={};client.mySeatId=null;client.code="";
- client.error="";client.joining=false;client.solo=false;client.epoch=0;
- client.hostSeatId=null;client.snapshot=null;client.noticeMsg="";
- client.toast="";client.lastRound=null;client.recovery=null;
- client.probing=false;client.chatDraft="";client.chatFocus=false;
- client.chatStick=true;client.seenEventId=0;client.ui.confirm=null;
- clearClientNotes();
- Object.keys(conns||{}).forEach(function(k){
-  try{conns[k].close();}catch(e){}});
- if(hostConn)try{hostConn.close();}catch(e){}
- if(peer)try{peer.destroy();}catch(e){}
- render();
- try{window.scrollTo(0,0);}catch(e){}}
 function uiDoConfirm(){
  var kind=client.ui.confirm;client.ui.confirm=null;
- if(kind==="leave"){leaveToHome();return;}
+ if(kind==="leave"){location.reload();return;}
  if(kind==="abort"){
-  if(client.view&&client.view.phase==="lobby"){leaveToHome();return;}
+  if(client.view&&client.view.phase==="lobby"){location.reload();return;}
   clearClientNotes();sendAction({type:"abort"});render();}}
 function uiCreate(){
  hostCreateRoom(readName(),{playerCount:client.home.count,botCount:0,mode:client.home.mode,
@@ -2210,9 +2166,7 @@ function attachGuestConn(conn,opts){
    if(opts.onState)opts.onState();}
   else if(data.t==="reject"){
    if(opts.onReject)opts.onReject(data.msg);
-   else if(client.joining){client.joining=false;client.mode=null;
-    client.error=chineseOr(data.msg,"無法加入這個房間，請確認房間碼是否正確，或請朋友重新開房。");
-    render();}}});
+   else if(client.joining){client.joining=false;client.error=data.msg;client.mode=null;render();}}});
  conn.on("close",function(){
   if(client.mode==="guest"&&client.hostConn===conn&&!client.joining){
    /* 不顯示斷線/被踢畫面：保留目前畫面，背景自動重連或接手 */
@@ -2230,12 +2184,10 @@ function connectToHostId(peerId,timeoutMs,onOk,onFail){
   if(done)return;
   var conn=peer.connect(peerId,{reliable:true});
   var opts={gotState:false,
-   onState:function(){if(done)return;done=true;clearTimeout(timer);
-    /* 連線途中已離開回首頁：不要把舊連線接回來 */
-    if(client.mode!=="guest"){try{peer.destroy();}catch(e){}return;}
-    client.peer=peer;client.hostConn=conn;onOk(conn);},
+   onState:function(){if(!done){done=true;clearTimeout(timer);
+    client.peer=peer;client.hostConn=conn;onOk(conn);}},
    onReject:function(msg){if(!done){done=true;clearTimeout(timer);
-    try{peer.destroy();}catch(e){}onFail("reject",msg);}}};
+    try{peer.destroy();}catch(e){}onFail(msg||"reject");}}};
   /* 先暫存，applyState 前 hostConn 需指向此 conn */
   client._pendingConn=conn;
   var oldConn=client.hostConn;client.hostConn=conn;
@@ -2257,15 +2209,13 @@ function uiJoin(){
  client.epoch=parsed.epoch;client.joining=true;client.error="";client.noticeMsg="";
  client.snapshot=null;client.view=null;clearClientNotes();client.lastRound=null;client.chatDraft="";client.chatStick=true;
  render();
- var shownCode=parsed.code+((parsed.epoch||0)>0?String(parsed.epoch):"");
  connectToHostId(peerIdFor(parsed.code,parsed.epoch),9000,
   function(){client.joining=false;render();},
-  function(type,msg){
+  function(msg){
    if(!client.joining)return;
-   client.joining=false;client.mode=null;client.hostConn=null;client.peer=null;
-   client.error=(type==="reject")?
-    chineseOr(msg,joinErrorText(type,shownCode)):
-    joinErrorText(type,shownCode);
+   client.joining=false;client.mode=null;
+   client.error=(msg&&msg.length>12)?msg:
+    "找不到這個房間，請確認房間碼是否正確、房主頁面是否仍開啟。";
    render();});}
 function successorRank(){
  var snap=client.snapshot;
@@ -2330,14 +2280,12 @@ function claimHost(){
  peer.on("connection",function(conn){hostOnConnection(conn);});
  peer.on("disconnected",function(){try{peer.reconnect();}catch(e){}});
  peer.on("error",function(err){
-  if(client.mode!=="host"||client.peer!==peer)return;
   if(err&&err.type==="unavailable-id"){
    /* 已有其他人接手：改以客人身分連過去 */
    host=null;client.mode="guest";client.epoch=(snap.epoch||0);
    client.noticeMsg="";
    try{peer.destroy();}catch(e){}
-   startRecovery();}
-  else{client.error=peerErrorText(err&&err.type);render();}});}
+   startRecovery();}});}
 function probeMigration(){
  /* 原房主從背景回來：若已有新房主接手，自動改以客人接續，不停留在舊畫面 */
  if(client.mode!=="host"||client.solo||client.probing)return;
@@ -2352,8 +2300,6 @@ function probeMigration(){
   var conn=peer.connect(target,{reliable:true});
   conn.on("open",function(){
    if(done)return;done=true;clearTimeout(timer);client.probing=false;
-   /* 探測途中已離開回首頁：不要把舊對局接回來 */
-   if(client.mode!=="host"||client.solo){try{peer.destroy();}catch(e){}return;}
    var oldPeer=client.peer;
    Object.keys(client.conns).forEach(function(k){
     try{client.conns[k].close();}catch(e){}});
@@ -2627,6 +2573,7 @@ function overlaysHTML(){
 function renderHome(){
  var h=client.home;
  return bannerHTML()+
+ (client.error?'<div class="err">'+esc(client.error)+'</div>':'')+
  '<div class="card"><label class="fld" for="nameInput">你的名字</label>'+
  '<input type="text" id="nameInput" maxlength="12" placeholder="例如：阿聰" value="'+esc(h.name)+'"></div>'+
  '<div class="home-grid">'+
@@ -2637,13 +2584,12 @@ function renderHome(){
  segHTML([["easy","簡單"],["medium","中等"],["hard","困難"],["expert","專家"]],h.difficulty,"uiHomeDifficulty")+
  '<p class="note" style="margin-top:8px">'+esc(BOT_DIFF_DESC[h.difficulty]||BOT_DIFF_DESC.medium)+'</p>'+
  '<label class="fld">機器人出牌速度</label>'+
- segHTML([["slow","慢"],["medium","中"],["fast","快"]],h.speed,"uiHomeSpeed")+
+ segHTML([["xslow","超慢（思考3倍）"],["slow","慢（思考2倍）"],["medium","中（思考1倍）"],["fast","快（思考0.5倍）"]],h.speed,"uiHomeSpeed")+
  '<button type="button" class="btn primary home-btn" onclick="uiCreate()">建立房間，取得房間碼</button>'+
  '<p class="note">朋友用房間碼或邀請連結加入，不用帳號。真人不足可用機器人補位；切到背景不會被踢，房主斷線會由最早加入的在線真人接手繼續。</p></div>'+
  '<div class="card"><h2>加入房間</h2>'+
  '<label class="fld" for="codeInput">房間碼</label>'+
  '<input type="text" id="codeInput" class="code-input" maxlength="6" placeholder="ABCD" value="'+esc(h.code)+'">'+
- (client.error?'<div class="err" role="alert">'+esc(client.error)+'</div>':'')+
  '<button type="button" class="btn gold home-btn" onclick="uiJoin()"'+(client.joining?' disabled':'')+'>'+
  (client.joining?'連線中…':'加入房間')+'</button>'+
  '<h2 style="margin-top:20px">快速單人測試</h2>'+
@@ -2656,7 +2602,7 @@ function connHTML(p,v){
  return p.connected?'<span class="conn"><i></i>已連線</span>':
   '<span class="conn off"><i></i>暫時離開（機器人託管）</span>';}
 function speedSegLobbyHTML(current){
- return '<div class="seg">'+[["slow","慢"],["medium","中"],["fast","快"]]
+ return '<div class="seg">'+[["xslow","超慢（思考3倍）"],["slow","慢（思考2倍）"],["medium","中（思考1倍）"],["fast","快（思考0.5倍）"]]
   .map(function(o){
    return '<button type="button" class="'+(current===o[0]?'on':'')+
     '" aria-pressed="'+(current===o[0])+
