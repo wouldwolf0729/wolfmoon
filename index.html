@@ -3268,6 +3268,9 @@ render();
 .full-rules-bottom th,.full-rules-bottom td{border:1px solid var(--line,#999999);padding:7px 9px;text-align:left;vertical-align:top;word-break:break-word}
 .full-rules-bottom th{background:var(--panel2,#f3f3f3);color:var(--ink,#111111)}
 @media(max-width:560px){.full-rules-bottom{width:calc(100% - 16px);padding:6px 13px 15px}.full-rules-bottom th,.full-rules-bottom td{padding:6px}}
+
+/* overlap-fix-v1 */
+.wrap,.wrap.room-wrap,.wrap.game-wrap{padding-top:calc(56px + env(safe-area-inset-top,0px))}@media(orientation:landscape) and (max-height:520px){.wrap.game-wrap{padding-top:calc(52px + env(safe-area-inset-top,0px))}}@media(max-width:760px) and (orientation:portrait){.wrap.game-wrap{padding-top:calc(48px + env(safe-area-inset-top,0px))}}
 </style>
 <details class="full-rules-bottom"><summary>完整規則（點開／收合）</summary>
 <h3>人數與配件</h3><ul>
@@ -3324,5 +3327,59 @@ render();
 <li>畫面上方顯示上一位玩家的公開行動（不洩漏秘密手牌）；下方有玩家聊天室（真人即時同步、機器人不發言）與私人筆記（只有自己看得到），下一局會清除上一局筆記與紀錄。</li>
 </ul><ul><li>機器人難度差別：簡單多隨機、常浪費強牌；中等為基本策略；困難用卡牌計數表剩餘張數推理並保留關鍵牌；專家再圍繞狼人、吸血鬼、存活與最高值做最佳決策。</li></ul>
 </details>
+<!-- scroll-preserve-v1: 玩家列/手牌列等捲動位置在重繪後保留，不跳回原位 -->
+<script>
+(function(){
+  if(window.__scrollPreserveV1)return;window.__scrollPreserveV1=1;
+  var store={};
+  function keyOf(el){
+    var base=(el.id?('#'+el.id):'')+'|'+(typeof el.className==='string'?el.className:'');
+    if(!el.id&&!el.className)return null;
+    var all=document.querySelectorAll(el.tagName.toLowerCase()+(el.id?'#'+CSS.escape(el.id):''));
+    var idx=0;for(var i=0;i<all.length;i++){if(all[i]===el){idx=i;break;}}
+    // 同 class 多個元素時用出現順序區分
+    if(!el.id&&el.className){
+      var same=document.getElementsByClassName(el.className.split(' ')[0]);
+      var n=0;for(var j=0;j<same.length;j++){if(same[j]===el){n=j;break;}}
+      return base+'|'+n;
+    }
+    return base+'|'+idx;
+  }
+  function excluded(el){
+    var s=((el.id||'')+' '+(typeof el.className==='string'?el.className:'')).toLowerCase();
+    return /chat|log|message|note|textarea/.test(s)||el.tagName==='TEXTAREA'||el.tagName==='INPUT';
+  }
+  document.addEventListener('scroll',function(e){
+    var el=e.target;
+    if(!el||el===document||el===window||!el.tagName||excluded(el))return;
+    if(el.scrollLeft||el.scrollTop){
+      var k=keyOf(el);if(k)store[k]={l:el.scrollLeft,t:el.scrollTop};
+    }
+  },true);
+  function restore(){
+    if(!Object.keys(store).length)return;
+    var els=document.querySelectorAll('body *');
+    for(var i=0;i<els.length;i++){
+      var el=els[i];
+      if(excluded(el))continue;
+      if(el.scrollWidth<=el.clientWidth&&el.scrollHeight<=el.clientHeight)continue;
+      var k=keyOf(el);if(!k||!store[k])continue;
+      if(Math.abs(el.scrollLeft-store[k].l)>1)el.scrollLeft=store[k].l;
+      if(Math.abs(el.scrollTop-store[k].t)>1)el.scrollTop=store[k].t;
+    }
+  }
+  var pending=false;
+  function schedule(){
+    if(pending)return;pending=true;
+    requestAnimationFrame(function(){pending=false;restore();});
+  }
+  function start(){
+    if(!document.body)return;
+    new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);
+  else start();
+})();
+</script>
 </body>
 </html>
