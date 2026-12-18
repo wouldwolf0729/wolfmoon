@@ -562,6 +562,153 @@ button.center-back{min-height:64px}
 .act-txt b{font-size:.72rem}.act-txt small{font-size:.6rem}
 .center-back{height:58px}button.center-back{min-height:58px}
 .ts-hand .bigcard{min-height:166px}}
+
+/* ===== 手機直式 BGA 式牌桌：上方一排小玩家面板／中央牌桌全寬／
+   行動按鈕橫排／自己手牌在最下方，整體縮小同屏 ===== */
+@media(max-width:760px) and (orientation:portrait){
+.wrap.game-wrap{padding-top:48px}
+.table-screen{padding:6px 5px 9px;border-radius:0}
+.ts-top{gap:5px}
+.ts-round{width:46px;padding:4px 2px 5px;border-radius:9px}
+.ts-round .r-lab,.ts-round .r-mode{font-size:.6rem}
+.ts-round .r-num{font-size:1.12rem}
+.ts-banner{padding:6px 8px 7px;border-radius:9px}
+.ts-phase{font-size:.94rem;line-height:1.3}
+.ts-meta{font-size:.68rem;line-height:1.45}
+.last-action{font-size:.68rem;padding:5px 7px;margin-top:6px;border-radius:9px}
+.ts-main{display:grid;grid-template-columns:minmax(0,1fr);
+grid-template-areas:"players" "center" "actions";gap:7px;margin-top:7px}
+/* 上方玩家面板列（BGA 式小面板橫排） */
+.ts-players{grid-area:players;display:grid;
+grid-template-columns:repeat(auto-fit,minmax(106px,1fr));gap:5px}
+.ts-player{padding:5px 6px;border-radius:9px}
+.ts-prow{gap:4px}
+.avatar{width:22px;height:22px;font-size:.7rem;border-width:1.5px}
+.ts-pinfo{flex:1 1 3.4em;min-width:0}
+.ts-pname{font-size:.72rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ts-pname .badge,.ts-pinfo .badge{font-size:.58rem;padding:0 4px;margin-left:2px;white-space:nowrap}
+.handback{font-size:.58rem;padding:1px 4px}
+.scorepill{font-size:.58rem;padding:1px 5px}
+.ts-display{gap:3px;margin-top:4px}
+.ts-display .minicard{font-size:.6rem;min-height:20px;padding:1px 5px 1px 3px;border-radius:6px}
+.ts-display .minicard .v{width:14px;height:14px;font-size:.56rem}
+.ts-display .minicard .mi svg{width:11px;height:11px}
+/* 中央牌桌全寬 */
+.ts-center{grid-area:center;padding:0}
+.bubble{font-size:.74rem;line-height:1.45;padding:6px 10px;border-radius:14px}
+.ts-center .priv{font-size:.72rem;line-height:1.5;padding:8px 9px;margin-top:7px;text-align:left}
+.center-label{margin-top:8px;font-size:.74rem;letter-spacing:.16em}
+.center-cards{gap:9px;margin-top:6px}
+.center-back{width:88px;max-width:calc((100% - 18px)/3);height:118px;font-size:.76rem;
+letter-spacing:.08em;border-radius:11px}
+button.center-back{min-height:118px}
+.ts-table-row{flex-direction:row;gap:7px;margin-top:9px;flex-wrap:nowrap}
+.ts-box{flex:1 1 0;min-width:0;padding:7px 6px;border-radius:10px}
+.ts-box .b-lab{font-size:.64rem;letter-spacing:.04em;margin-bottom:5px}
+.ts-box .cardback{width:36px!important;height:50px!important;min-height:50px!important}
+.ts-box .b-val{font-size:.76rem}
+.moonrow{gap:5px}
+.moonslot{width:calc((100% - 10px)/3);height:56px;font-size:.64rem;border-radius:8px}
+.moonslot .moonico{font-size:1.1rem}
+.ts-center .note{font-size:.68rem;line-height:1.5;margin-top:7px}
+/* 行動按鈕橫排 */
+.ts-actions{grid-area:actions;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.act-btn,.act-note{min-height:50px;padding:6px 9px 6px 7px;gap:6px;border-radius:16px}
+.act-ico{width:27px;height:27px;border-radius:8px;font-size:.8rem}
+.act-txt b{font-size:.8rem;line-height:1.3}
+.act-txt small{font-size:.66rem;line-height:1.35}
+.ts-actions .guessgrid{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.ts-actions .guessgrid button{height:48px;font-size:.9rem;padding:0}
+.ts-actions .guessgrid button small{font-size:.6rem}
+/* 自己手牌在最下方 */
+.ts-hand{margin-top:8px;padding:9px 8px 11px;border-radius:12px}
+.ts-hand-head{gap:7px}
+.ts-hand-head .h-title{font-size:1rem}
+.ts-hand .handrow{gap:8px;margin-top:8px}
+.ts-hand .bigcard{width:min(168px,calc(50% - 4px));min-height:196px;padding:9px}
+.ts-hand .bigcard .icon svg{width:38px;height:38px}
+.ts-hand .bigcard .eff{font-size:.74rem;line-height:1.48}}
+@media(max-width:360px) and (orientation:portrait){
+.ts-players{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+.center-back{height:104px}button.center-back{min-height:104px}
+.act-txt b{font-size:.76rem}.act-txt small{font-size:.62rem}
+.ts-hand .bigcard{min-height:182px}}
+
+/* ===== 手機直式 BGA 一屏版：頂薄玩家列單列／薄提示／中央最大寬／
+   底部手牌一排完整可見／行動小藥丸貼底（手牌下方） ===== */
+@media(max-width:760px) and (orientation:portrait){
+.table-screen{display:flex;flex-direction:column;gap:6px;padding:6px 5px 8px}
+.ts-main{display:contents}
+.ts-top{order:0}
+.table-screen .err,.table-screen .noticebar{order:0;margin-top:0}
+.ts-players{order:1}
+.ts-center{order:2}
+.ts-hand{order:3}
+.ts-actions{order:4}
+.ts-round{width:42px}
+.ts-banner{padding:5px 8px 6px}
+.ts-phase{font-size:.9rem}
+.ts-meta{font-size:.64rem;line-height:1.35}
+.last-action{font-size:.64rem;padding:3px 7px;margin-top:4px}
+/* 頂薄玩家列：所有玩家單列橫排 */
+.ts-players{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;min-width:0}
+.ts-player{padding:4px 4px 5px;border-radius:8px;min-width:0;overflow:hidden}
+.ts-prow{min-width:0}
+.avatar{width:16px;height:16px;font-size:.58rem}
+.ts-pinfo{flex:1 1 2.6em;min-width:0}
+.ts-pname{display:block;max-width:100%;font-size:.64rem;white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word;line-height:1.3}
+.pname-suffix{display:none}
+.ts-pname .badge,.ts-pinfo .badge{font-size:.54rem;padding:0 3px;margin-left:2px}
+.handback{font-size:.54rem;padding:1px 3px}
+.scorepill{font-size:.54rem;padding:1px 4px}
+.ts-display{gap:2px;margin-top:3px}
+.ts-display .minicard{font-size:.54rem;min-height:17px;padding:0 4px 0 2px;border-radius:5px;gap:3px}
+.ts-display .minicard .v{width:12px;height:12px;font-size:.5rem}
+.ts-display .minicard .mi{display:none}
+/* 薄提示＋中央最大寬 */
+.bubble{font-size:.66rem;line-height:1.36;padding:4px 8px}
+.center-label{margin-top:6px;font-size:.7rem}
+.center-cards{gap:8px;margin-top:5px}
+.center-back{width:calc((100% - 16px)/3);max-width:118px;height:82px;font-size:.74rem}
+button.center-back{min-height:82px}
+.ts-table-row{gap:6px;margin-top:7px}
+.ts-box{padding:6px 5px}
+.ts-box .b-lab{font-size:.6rem;margin-bottom:4px}
+.ts-box .cardback{width:32px!important;height:44px!important;min-height:44px!important}
+.ts-box .b-val{font-size:.72rem}
+.moonslot{height:40px;font-size:.6rem}
+.moonslot .moonico{font-size:1rem}
+/* 底部手牌一排完整可見 */
+.ts-hand{margin-top:0;padding:8px 7px 9px}
+.ts-hand-head .h-title{font-size:.94rem}
+.ts-hand .handrow{gap:7px;margin-top:7px;flex-wrap:nowrap}
+.ts-hand .bigcard{width:min(154px,calc(50% - 4px));min-height:148px;padding:8px}
+.ts-hand .bigcard .top{padding-right:34px;gap:5px}
+.ts-hand .bigcard .val{width:28px;height:28px;font-size:.98rem}
+.ts-hand .bigcard .cname{font-size:.9rem}
+.ts-hand .bigcard .cnt{font-size:.62rem;top:8px;right:8px}
+.ts-hand .bigcard .icon{margin:5px 0 3px}
+.ts-hand .bigcard .icon svg{width:26px;height:26px}
+.ts-hand .bigcard .eff{font-size:.68rem;line-height:1.38;padding:5px 7px}
+.ts-hand .bigcard .act{font-size:.8rem;margin-top:6px}
+/* 行動小藥丸貼底 */
+.ts-actions{position:sticky;z-index:50;
+bottom:calc(4px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
+background:var(--sticky);border:1px solid var(--line);border-radius:14px;
+padding:5px;box-shadow:var(--shadow)}
+.act-btn,.act-note{min-height:44px;padding:5px 7px 5px 5px;gap:4px;border-radius:999px;min-width:0}
+.act-note{grid-column:span 2}
+.act-ico{width:22px;height:22px;border-radius:7px;font-size:.7rem}
+.act-txt{min-width:0}
+.act-txt b{font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act-txt small{display:none}
+.ts-actions .guessgrid button{height:44px}}
+@media(max-width:360px) and (orientation:portrait){
+.ts-pname{font-size:.62rem}
+.center-back{width:74px;height:96px}button.center-back{min-height:96px}
+.ts-hand .bigcard{min-height:160px}
+.act-txt b{font-size:.72rem}.act-txt small{font-size:.58rem}}
 </style>
 
 </head>
@@ -2967,8 +3114,8 @@ function playerSeatHTML(v,p,pd){
  return '<div class="ts-player'+(isMe?' me':'')+(isTurn?' turn':'')+(!p.alive?' dead':'')+'">'+
   '<div class="ts-prow"><span class="avatar" style="background:'+p.color+'">'+
   esc(Array.from(p.name)[0]||"?")+'</span>'+
-  '<span class="ts-pinfo"><span class="ts-pname">'+esc(p.name)+(isMe?'（你）':'')+
-  (p.isBot?'（機器人）':'')+'</span>'+badges+
+  '<span class="ts-pinfo"><span class="ts-pname">'+esc(p.name)+
+  '<span class="pname-suffix">'+(isMe?'（你）':'')+(p.isBot?'（機器人）':'')+'</span></span>'+badges+
   '<div class="ts-pmeta" title="'+esc(meta)+'">'+esc(meta)+'</div></span>'+
    '<span class="handback" title="秘密手牌 '+p.handCount+' 張">🌙×'+p.handCount+'</span>'+ '<span class="scorepill">'+pill+'</span></div>'+
   (display?'<div class="ts-display">'+display+'</div>':'')+'</div>';}
