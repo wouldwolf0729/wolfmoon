@@ -2472,7 +2472,7 @@ function uiConfirm(kind){client.ui.confirm=kind;render();}
 function uiCancelConfirm(){client.ui.confirm=null;render();}
 /* 離開回首頁不重新整理：保留名字與機器人難度／速度選擇，
    只拆掉本局連線與狀態；其他真人照常自動接手或託管，不受影響。 */
-function leaveToHome(){
+function leaveToHome(){clearRestore();
  if(client.myName)client.home.name=client.myName;
  if(client.mode==="host"&&client.view&&client.view.settings){
   if(BOT_DIFFS[client.view.settings.botDifficulty])
@@ -2622,7 +2622,7 @@ function successorRank(){
  for(var i=0;i<hs.length;i++)if(hs[i].seatId===client.mySeatId)return i;
  return 0;}
 function uiCancelJoin(){
- if(!client.joining)return;
+ if(!client.joining)return;clearRestore();
  client._joinGen=(client._joinGen||0)+1;
  if(joinRetryTimer){clearTimeout(joinRetryTimer);joinRetryTimer=null;}
  client.joining=false;client.mode=null;client.error="已取消加入。";
@@ -3373,9 +3373,9 @@ function render(){
  if(!app)return;
  /* 保留首頁輸入 */
  var nameEl=document.getElementById("nameInput");
- if(nameEl)client.home.name=nameEl.value;
+ if(nameEl&&!client.mode)client.home.name=nameEl.value;
  var codeEl=document.getElementById("codeInput");
- if(codeEl)client.home.code=codeEl.value;
+ if(codeEl&&!client.mode)client.home.code=codeEl.value;
  var v=client.view;
  if(v){
   if(client.lastRound!==null&&v.round!==client.lastRound)clearClientNotes();
@@ -3421,6 +3421,94 @@ function render(){
   if(q){var parsed=parseRoomCode(q);
    if(parsed)client.home.code=parsed.code+((parsed.epoch||0)>0?String(parsed.epoch):"");}}
  catch(e){}})();
+/* refresh-restore-v1: 重新整理留在原房間/遊戲，不跳回創房首頁。
+   房主存完整權威狀態（同房間碼/epoch 位址重開）；客人只存自己視角 view
+   （已過濾、只有自己手牌與情報），不存完整 snapshot，避免他人手牌落入 sessionStorage。 */
+var RESTORE_KEY=PEER_PREFIX+"refresh-restore-v1";
+function clearRestore(){try{sessionStorage.removeItem(RESTORE_KEY);}catch(e){}}
+function saveRestore(){
+ try{
+  if(!client.mode){clearRestore();return;}
+  if(client.joining){clearRestore();return;}
+  if(client.leaving)return;
+  if(!client.code||!client.myName||!client.mySeatId)return;
+  var data={v:1,ts:Date.now(),mode:client.mode,name:client.myName,code:client.code,
+   epoch:client.epoch||0,solo:!!client.solo,mySeatId:client.mySeatId,
+   hostSeatId:client.hostSeatId,home:client.home,noteText:client.noteText||"",
+   chatDraft:client.chatDraft||"",seenEventId:client.seenEventId,
+   seenNoticeId:client.seenNoticeId,lastRound:client.lastRound,ui:client.ui};
+  if(client.mode==="host"){if(!host)return;
+   data.host=JSON.parse(JSON.stringify(host));data.host.countdown=null;
+   data.host.players.forEach(function(pl){
+    if(pl.seatId!==client.mySeatId)delete pl.deviceId;});
+   data.counters={uidSeq:uidSeq,eventSeq:eventSeq,noticeSeq:noticeSeq,
+    pendingSeq:pendingSeq,chatSeq:chatSeq};}
+  else data.view=client.view||null;
+  sessionStorage.setItem(RESTORE_KEY,JSON.stringify(data));
+ }catch(e){}}
+function tryRestore(){
+ var raw=null;try{raw=sessionStorage.getItem(RESTORE_KEY);}catch(e){}
+ if(!raw)return false;
+ var d=null;try{d=JSON.parse(raw);}catch(e){}
+ if(!d||!d.code||!d.name||!d.mySeatId){clearRestore();return false;}
+ try{var q=new URLSearchParams(location.search);var room=q.get("room");
+  if(room){var parsed=parseRoomCode(room);
+   var invite=String(d.code)+((d.epoch||0)>0?String(d.epoch):"");
+   if(!parsed||room.trim().toUpperCase()!==invite.toUpperCase())return false;}}catch(e){}
+ try{
+  client.myName=d.name;client.code=d.code;client.epoch=d.epoch||0;
+  client.solo=!!d.solo;client.mySeatId=d.mySeatId;
+  client.hostSeatId=d.hostSeatId||null;
+  client.home=Object.assign({},client.home,d.home||{});
+  client.home.name=d.name;client.noteText=d.noteText||"";
+  client.chatDraft=d.chatDraft||"";
+  client.seenEventId=d.seenEventId||0;client.seenNoticeId=d.seenNoticeId||0;
+  client.lastRound=(d.lastRound==null?null:d.lastRound);
+  if(d.ui)client.ui=Object.assign({},client.ui,d.ui);
+  client.ui.confirm=null;client.error="";client.joining=false;
+  client.snapshot=null;client.recovery=null;
+  if(d.mode==="host"){
+   if(!d.host||!Array.isArray(d.host.players)||!d.host.players.length){
+    clearRestore();return false;}
+   host=d.host;client.mode="host";client.conns={};client.hostConn=null;
+   if(d.counters){
+    uidSeq=Math.max(uidSeq,d.counters.uidSeq||0);
+    eventSeq=Math.max(eventSeq,d.counters.eventSeq||0);
+    noticeSeq=Math.max(noticeSeq,d.counters.noticeSeq||0);
+    pendingSeq=Math.max(pendingSeq,d.counters.pendingSeq||0);
+    chatSeq=Math.max(chatSeq,d.counters.chatSeq||0);}
+   cancelCountdown();
+   var meOk=false;
+   host.players.forEach(function(pl){
+    if(pl.seatId===client.mySeatId){meOk=true;pl.connected=true;
+     pl.graceUntil=0;pl.awayBotAt=0;pl.botManaged=false;pl.deviceId=bgDeviceId();}
+    else if(pl.isBot){pl.connected=true;pl.botManaged=false;}
+    else{pl.connected=true;pl.botManaged=false;delete pl.deviceId;
+     if(!client.solo)armAwayTimers(host,pl);}});
+   if(!meOk){clearRestore();host=null;client.mode=null;return false;}
+   client.hostSeatId=client.mySeatId;
+   if(host.phase==="lobby")resetReady(host);
+   client.view=viewFor(client.mySeatId);
+   scheduleBots();
+   if(!client.solo&&typeof Peer!=="undefined"){
+    tryOpenPeer(0,peerIdFor(client.code,client.epoch));
+    [6000,21000].forEach(function(ms){setTimeout(function(){
+     if(client.mode==="host"&&host&&!client.solo&&
+      Object.keys(client.conns).length===0&&humans(host).length>1)
+      probeMigration();},ms);});}
+   return true;
+  }
+  if(d.mode!=="guest"||d.solo){clearRestore();return false;}
+  client.mode="guest";client.view=d.view||null;
+  client.noticeMsg="重新整理後正在接回房間 "+inviteCode()+"，不用重新加入；房主頁面要保持開啟。";
+  startRecovery();
+  return true;
+ }catch(e){clearRestore();host=null;client.mode=null;client.view=null;return false;}}
+setInterval(saveRestore,800);
+window.addEventListener("pagehide",saveRestore);
+window.addEventListener("beforeunload",saveRestore);
+tryRestore();
+
 render();
 </script>
 <style>
