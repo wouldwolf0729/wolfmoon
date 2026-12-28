@@ -711,7 +711,63 @@ padding:5px;box-shadow:var(--shadow)}
 .act-txt b{font-size:.72rem}.act-txt small{font-size:.58rem}}
 </style>
 
-</head>
+<style>
+/* cover-v1 full-screen themed cover */
+#coverHero{position:relative;width:100%;min-height:100dvh;overflow:hidden;display:flex;flex-direction:column;align-items:center;
+ font-family:inherit;color:#fff;text-align:center;box-sizing:border-box;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
+#coverHero .cover-scene{position:absolute;inset:0;z-index:0}
+#coverHero .cover-scene svg{width:100%;height:100%;display:block}
+#coverHero .cover-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.28),transparent 30%,transparent 55%,rgba(0,0,0,.45))}
+#coverHero>*{position:relative;z-index:2}
+#coverHero .cover-icons{position:absolute;top:14px;right:14px;display:flex;gap:10px;z-index:3}
+#coverHero .cover-icon{width:52px;height:52px;border-radius:50%;border:3px solid #d9a441;background:radial-gradient(circle at 35% 30%,#1d4a4a,#0b2b2e);
+ color:#ffd98a;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:0}
+#coverHero h1.cover-title{margin:64px 0 2px;font-size:clamp(46px,13vw,92px);letter-spacing:.04em;line-height:1.08;font-weight:900;
+ color:#fff7e0;text-shadow:0 3px 0 #8a5a12,0 6px 0 rgba(0,0,0,.35),0 10px 26px rgba(0,0,0,.65);max-width:96vw}
+#coverHero .cover-en{letter-spacing:.42em;font-size:clamp(11px,3vw,16px);color:#ffd98a;font-weight:700;text-shadow:0 2px 8px #000}
+#coverHero .cover-sub{margin-top:10px;background:rgba(8,20,24,.62);border:1px solid rgba(217,164,65,.75);border-radius:999px;
+ padding:6px 16px;font-size:15px;font-weight:700;max-width:92vw;box-sizing:border-box}
+#coverHero .cover-spacer{flex:1;min-height:60px}
+#coverHero .cover-bottom{width:min(440px,94vw);display:flex;flex-direction:column;gap:12px;align-items:stretch}
+#coverHero .cover-name{display:flex;align-items:center;gap:8px;background:rgba(8,20,24,.78);border:2px solid rgba(217,164,65,.85);
+ border-radius:14px;padding:8px 12px;box-sizing:border-box}
+#coverHero .cover-name label{font-weight:800;color:#ffd98a;white-space:nowrap}
+#coverHero .cover-name input{flex:1;min-width:0;font-size:17px;padding:8px 10px;border-radius:9px;border:1px solid #d9a441;background:#fffdf4;color:#222}
+#coverHero .cover-big{position:relative;font-size:23px;font-weight:900;letter-spacing:.14em;padding:16px 20px;border-radius:14px;cursor:pointer;
+ border:3px solid #d9a441;box-shadow:0 5px 16px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.6)}
+#coverHero .cover-create{background:linear-gradient(180deg,#ffe9a8,#f2b33d 55%,#c47f1d);color:#3a2403}
+#coverHero .cover-join{background:linear-gradient(180deg,#14505c,#0b2b2e);color:#fff7e0}
+#coverHero .cover-big::before,#coverHero .cover-big::after{content:"◆";position:absolute;top:50%;transform:translateY(-50%);font-size:15px;color:#0f766e}
+#coverHero .cover-big::before{left:14px}#coverHero .cover-big::after{right:14px}
+#coverHero .cover-panel{display:none;background:rgba(8,20,24,.88);border:2px solid #d9a441;border-radius:14px;padding:12px;gap:10px;flex-direction:column}
+#coverHero .cover-panel.open{display:flex}
+#coverHero .cover-panel button{font-size:17px;font-weight:800;padding:12px;border-radius:11px;border:2px solid #d9a441;cursor:pointer;background:#123c40;color:#fff7e0}
+#coverHero .cover-panel button.go{background:linear-gradient(180deg,#ffe9a8,#f2b33d);color:#3a2403}
+#coverHero .cover-panel input{font-size:20px;letter-spacing:.3em;text-align:center;text-transform:uppercase;padding:10px;border-radius:10px;border:1px solid #d9a441;background:#fffdf4;color:#222;width:100%;box-sizing:border-box}
+#coverHero .cover-hint{min-height:20px;font-size:14px;font-weight:700;color:#ffe9a8;text-shadow:0 1px 6px #000}
+.cover-modal{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.62);padding:14px;box-sizing:border-box}
+.cover-modal.open{display:flex}
+.cover-box{background:linear-gradient(180deg,#10333a,#081e24);border:3px solid #d9a441;border-radius:16px;color:#fff7e0;
+ width:min(640px,96vw);max-height:88dvh;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,.7);box-sizing:border-box}
+.cover-box header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 8px}
+.cover-box h2{margin:0;color:#ffd98a;font-size:26px;letter-spacing:.08em}
+.cover-x{width:44px;height:44px;border-radius:50%;border:3px solid #d9a441;background:#0b2b2e;color:#ffd98a;font-size:20px;font-weight:900;cursor:pointer;flex:none}
+.cover-body{overflow-y:auto;padding:6px 20px 20px;-webkit-overflow-scrolling:touch}
+.cover-sec{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid rgba(217,164,65,.35);text-align:left}
+.cover-sec .ic{font-size:34px;flex:none;width:52px;height:52px;border-radius:50%;border:2px solid #d9a441;background:rgba(217,164,65,.14);
+ display:flex;align-items:center;justify-content:center}
+.cover-sec h3{margin:2px 0 6px;color:#ffd98a;font-size:19px}
+.cover-sec p{margin:0;line-height:1.65;font-size:16px}
+.cover-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid rgba(217,164,65,.35);font-size:17px;font-weight:700;text-align:left}
+.cover-toggle{min-width:96px;font-size:16px;font-weight:900;padding:10px 14px;border-radius:11px;border:2px solid #d9a441;cursor:pointer;background:#123c40;color:#fff7e0}
+.cover-toggle.on{background:linear-gradient(180deg,#7ee0d2,#14919b);color:#04262b}
+.cover-vol{display:flex;align-items:center;gap:10px;flex:1;justify-content:flex-end}
+.cover-vol input[type=range]{flex:1;max-width:220px;accent-color:#f2b33d;height:32px}
+.cover-guide-btn{width:100%;margin-top:16px;font-size:18px;font-weight:900;padding:13px;border-radius:12px;border:2px solid #d9a441;background:#123c40;color:#fff7e0;cursor:pointer}
+html.cover-reduce-motion *,html.cover-reduce-motion *::before,html.cover-reduce-motion *::after{
+ animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important;scroll-behavior:auto!important}
+@media(max-width:480px){#coverHero .cover-icon{width:48px;height:48px;font-size:22px}#coverHero h1.cover-title{margin-top:58px}}
+</style></head>
 <body>
 <div class="wrap" id="app"></div>
 <script>
@@ -3489,6 +3545,220 @@ render();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);
   else start();
+})();
+</script>
+
+<script>
+/* cover-v1 */
+(function(){
+"use strict";
+var CFG={"slug": "lang-yue", "title": "狼月", "en": "WOLFMOON", "sub": "3～6 人・滿月之夜的推理卡牌", "require": false, "accent": "#ffe9a8", "scene": "<svg viewBox=\"0 0 800 600\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\">\n<defs><linearGradient id=\"sky\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#050a24\"/><stop offset=\".6\" stop-color=\"#10224d\"/><stop offset=\"1\" stop-color=\"#1d3a5f\"/></linearGradient>\n<radialGradient id=\"moon\" cx=\".42\" cy=\".4\" r=\".8\"><stop offset=\"0\" stop-color=\"#fffbe8\"/><stop offset=\".75\" stop-color=\"#f5e3ac\"/><stop offset=\"1\" stop-color=\"#e3c67e\"/></radialGradient></defs>\n<rect width=\"800\" height=\"600\" fill=\"url(#sky)\"/>\n<g fill=\"#fff\"><circle cx=\"80\" cy=\"70\" r=\"3\"/><circle cx=\"180\" cy=\"130\" r=\"2\"/><circle cx=\"650\" cy=\"60\" r=\"3\"/><circle cx=\"730\" cy=\"150\" r=\"2\"/><circle cx=\"560\" cy=\"110\" r=\"2\"/><circle cx=\"300\" cy=\"55\" r=\"2\"/><circle cx=\"110\" cy=\"220\" r=\"2\"/><circle cx=\"700\" cy=\"250\" r=\"2.5\"/></g>\n<circle cx=\"400\" cy=\"265\" r=\"150\" fill=\"url(#moon)\"/><circle cx=\"345\" cy=\"225\" r=\"22\" fill=\"#e8d29a\" opacity=\".55\"/><circle cx=\"455\" cy=\"300\" r=\"16\" fill=\"#e8d29a\" opacity=\".5\"/><circle cx=\"420\" cy=\"195\" r=\"12\" fill=\"#e8d29a\" opacity=\".45\"/>\n<path d=\"M0 600 V470 Q220 410 400 455 T800 440 V600Z\" fill=\"#060d1f\"/>\n<g fill=\"#03081a\"><polygon points=\"60,520 95,420 130,520\"/><polygon points=\"110,535 140,450 170,535\"/><polygon points=\"640,530 675,425 710,530\"/><polygon points=\"695,540 722,465 749,540\"/></g>\n<g fill=\"#000\"><path d=\"M330 470 q10-38 38-52 l14-30 q4-9 14-6 l10 14 q26-8 44 6 l30-16 q10-5 13 5 l-8 24 q22 14 24 38 l6 22 h-16 l-10-26 q-30 14-62 8 l-8 30 h-16 l2-34 q-26-2-40-16 l-14 22 h-15 l10-34 q-14-14-16-35Z\"/>\n<path d=\"M492 382 q34-26 30-58 q20 22 8 52 q-10 24-38 24Z\"/></g></svg>", "guide": [["🌕", "怎樣獲勝", "第三張狼人滿月出現時，手持狼人者立即獲勝（手持叛徒者共同獲勝）；或成為最後存活者；或打出吸血鬼且面前已有至少 2 張數值 ≥7；或牌庫耗盡後比最終數值最高者勝。3～6 人。"], ["🃏", "設置", "分開 3 張月亮牌與狼人角色，洗其餘 29 張：2 張蓋著移出、每人 1 張秘密手牌、中央 3 張蓋牌，剩餘分 3 疊依序洗入狼人月亮、嘯狼、孤狼與狼人角色——狼人在上層，月亮依序在後出現。"], ["🔄", "回合二選一", "A 抽 1 張（手牌變 2），選 1 張公開打到自己面前執行效果、留 1 張；B 拿中央 3 張之一看，與手牌二選一保留，另一張蓋回中央原位，不打牌。順時針進行，淘汰者跳過。"], ["🐺", "月亮與計數表", "抽到月亮牌立即公開放中央，孤狼／嘯狼讓抽牌者立即額外回合。手牌下方有常駐卡牌計數表（共 30 張），即時看每個角色總張數、已出現與可能剩餘，點角色可看技能。長局勝者得月亮標記，3–4 人先得 3 枚、5–6 人先得 2 枚獲勝。"]]};
+var KEY="bg-cover-settings";
+var settings={sound:true,volume:80,reduceMotion:false};
+try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved)settings=Object.assign(settings,saved);}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(settings));}catch(e){}}
+function applyMotion(){document.documentElement.classList.toggle("cover-reduce-motion",!!settings.reduceMotion);}
+applyMotion();
+var audioCtx=null;
+function beep(freq){
+  if(!settings.sound||settings.volume<=0)return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type="sine";o.frequency.value=freq||880;
+    g.gain.value=(settings.volume/100)*0.18;
+    o.connect(g);g.connect(audioCtx.destination);
+    o.start();g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+0.16);
+    o.stop(audioCtx.currentTime+0.18);
+  }catch(e){}
+}
+window.__coverBeep=beep;
+function el(html){var d=document.createElement("div");d.innerHTML=html;return d.firstElementChild;}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+var guideSecs=CFG.guide.map(function(g){
+  return '<section class="cover-sec"><div class="ic" aria-hidden="true">'+g[0]+'</div><div><h3>'+esc(g[1])+'</h3><p>'+esc(g[2])+'</p></div></section>';
+}).join("");
+var hero=el('<section id="coverHero" aria-label="'+esc(CFG.title)+'封面">'
+ +'<div class="cover-scene">'+CFG.scene+'</div><div class="cover-shade"></div>'
+ +'<div class="cover-icons">'
+ +'<button type="button" class="cover-icon" id="coverGuideBtn" aria-label="玩法指南" title="玩法指南">📖</button>'
+ +'<button type="button" class="cover-icon" id="coverSettingsBtn" aria-label="設定" title="設定">⚙️</button></div>'
+ +'<h1 class="cover-title">'+esc(CFG.title)+'</h1>'
+ +'<div class="cover-en">'+esc(CFG.en)+'</div>'
+ +'<div class="cover-sub">'+esc(CFG.sub)+'・房間碼加入不用帳號</div>'
+ +'<div class="cover-spacer"></div>'
+ +'<div class="cover-bottom">'
+ +'<div class="cover-name"><label for="coverName">暱稱</label><input id="coverName" maxlength="12" autocomplete="nickname" placeholder="輸入你的暱稱"></div>'
+ +'<div class="cover-hint" id="coverHint" role="status"></div>'
+ +'<button type="button" class="cover-big cover-create" id="coverCreate">建立房間</button>'
+ +'<div class="cover-panel" id="coverCreatePanel">'
+ +'<button type="button" class="go" id="coverCreateGo">直接建立房間（進準備室）</button>'
+ +'<button type="button" id="coverSoloGo">快速單人（機器人補位）</button>'
+ +'<button type="button" id="coverCreateAdjust">先調整人數／模式／難度／速度（往下）</button></div>'
+ +'<button type="button" class="cover-big cover-join" id="coverJoin">加入房間</button>'
+ +'<div class="cover-panel" id="coverJoinPanel">'
+ +'<input id="coverCode" maxlength="8" autocomplete="off" placeholder="房間碼" aria-label="房間碼">'
+ +'<button type="button" class="go" id="coverJoinGo">用房間碼加入</button>'
+ +'<button type="button" id="coverJoinAdjust">到下方加入區（往下）</button></div>'
+ +'</div></section>');
+var guideModal=el('<div class="cover-modal" id="coverGuideModal" role="dialog" aria-modal="true" aria-label="玩法指南">'
+ +'<div class="cover-box"><header><h2>玩法指南</h2><button type="button" class="cover-x" data-close aria-label="關閉">✕</button></header>'
+ +'<div class="cover-body">'+guideSecs+'</div></div></div>');
+var settingsModal=el('<div class="cover-modal" id="coverSettingsModal" role="dialog" aria-modal="true" aria-label="設定">'
+ +'<div class="cover-box"><header><h2>設定</h2><button type="button" class="cover-x" data-close aria-label="關閉">✕</button></header>'
+ +'<div class="cover-body">'
+ +'<div class="cover-row"><span>遊戲音效</span><button type="button" class="cover-toggle" id="coverSoundToggle"></button></div>'
+ +'<div class="cover-row"><span>總音量</span><span class="cover-vol"><input type="range" id="coverVolume" min="0" max="100" step="1" aria-label="總音量"><b id="coverVolumeVal"></b></span></div>'
+ +'<div class="cover-row"><span>減少動畫</span><button type="button" class="cover-toggle" id="coverMotionToggle"></button></div>'
+ +'<div class="cover-row"><span>主題（淺色／深色）</span><button type="button" class="cover-toggle" id="coverThemeToggle">切換主題</button></div>'
+ +'<button type="button" class="cover-guide-btn" id="coverSettingsGuide">玩法指南</button>'
+ +'</div></div></div>');
+function mount(){
+  var app=document.getElementById("app");
+  if(!app||document.getElementById("coverHero"))return;
+  app.parentNode.insertBefore(hero,app);
+  document.body.appendChild(guideModal);
+  document.body.appendChild(settingsModal);
+  wire();
+  syncFromHome();
+  refreshSettingsUI();
+  var room="";
+  try{room=new URLSearchParams(location.search).get("room")||"";}catch(e){}
+  if(room){
+    document.getElementById("coverCode").value=room.toUpperCase();
+    document.getElementById("coverJoinPanel").classList.add("open");
+  }
+  new MutationObserver(scheduleVisibility).observe(document.body,{childList:true,subtree:true});
+  scheduleVisibility();
+}
+var visPending=false;
+function scheduleVisibility(){
+  if(visPending)return;visPending=true;
+  requestAnimationFrame(function(){
+    visPending=false;
+    var home=!!document.getElementById("nameInput");
+    hero.style.display=home?"flex":"none";
+    if(home)syncFromHome(false);
+  });
+}
+function syncFromHome(overwrite){
+  var n=document.getElementById("nameInput"),cn=document.getElementById("coverName");
+  if(n&&cn&&n.value&&(!cn.value||overwrite))cn.value=n.value;
+  var c=document.getElementById("codeInput"),cc=document.getElementById("coverCode");
+  if(c&&cc&&c.value&&!cc.value)cc.value=c.value.toUpperCase();
+}
+function syncToHome(){
+  var cn=document.getElementById("coverName"),name=cn?cn.value.trim():"";
+  ["nameInput","joinNameInput"].forEach(function(id){
+    var i=document.getElementById(id);
+    if(i){i.value=name;i.dispatchEvent(new Event("input",{bubbles:true}));i.dispatchEvent(new Event("change",{bubbles:true}));}
+  });
+  var cc=document.getElementById("coverCode"),code=cc?cc.value.trim().toUpperCase():"";
+  var ci=document.getElementById("codeInput");
+  if(ci&&code){ci.value=code;ci.dispatchEvent(new Event("input",{bubbles:true}));ci.dispatchEvent(new Event("change",{bubbles:true}));}
+  return name;
+}
+function hint(msg){var h=document.getElementById("coverHint");if(h)h.textContent=msg||"";}
+function checkName(){
+  var name=syncToHome();
+  if(CFG.require&&!name){
+    hint("請先填暱稱，再建立／加入房間。");
+    var cn=document.getElementById("coverName");if(cn)cn.focus();
+    return false;
+  }
+  hint("");return true;
+}
+function findOriginalButton(kind){
+  var btns=Array.prototype.slice.call(document.querySelectorAll("#app button"));
+  var i,t;
+  if(kind==="create"){for(i=0;i<btns.length;i++){t=btns[i].textContent.trim();if(t.indexOf("建立房間")===0)return btns[i];}}
+  if(kind==="join"){for(i=0;i<btns.length;i++){t=btns[i].textContent.trim();if(t==="加入房間"||t.indexOf("用房間碼加入")===0||t.indexOf("加入中")===0)return btns[i];}}
+  if(kind==="solo"){for(i=0;i<btns.length;i++){t=btns[i].textContent.trim();if(t.indexOf("快速單人")>=0||t.indexOf("單人開始")>=0)return btns[i];}}
+  return null;
+}
+function clickOriginal(kind){
+  if(!checkName())return;
+  if(kind==="join"){
+    var cc=document.getElementById("coverCode");
+    if(!cc.value.trim()){hint("請先輸入房間碼。");cc.focus();return;}
+    syncToHome();
+  }
+  beep(kind==="join"?660:880);
+  var b=findOriginalButton(kind);
+  if(b){b.scrollIntoView({block:"center"});b.click();}
+  else hint("找不到原按鈕，請往下捲到下方操作區。");
+}
+function scrollToOriginal(kind){
+  syncToHome();beep(520);
+  var b=findOriginalButton(kind)||document.getElementById("app");
+  if(b)b.scrollIntoView({behavior:settings.reduceMotion?"auto":"smooth",block:"center"});
+}
+function openModal(m){m.classList.add("open");beep(740);}
+function closeModal(m){m.classList.remove("open");}
+function refreshSettingsUI(){
+  var s=document.getElementById("coverSoundToggle");
+  if(s){s.textContent=settings.sound?"開啟":"關閉";s.classList.toggle("on",!!settings.sound);}
+  var m=document.getElementById("coverMotionToggle");
+  if(m){m.textContent=settings.reduceMotion?"開啟":"關閉";m.classList.toggle("on",!!settings.reduceMotion);}
+  var v=document.getElementById("coverVolume"),vv=document.getElementById("coverVolumeVal");
+  if(v)v.value=settings.volume;
+  if(vv)vv.textContent=settings.volume+"%";
+}
+function wire(){
+  document.getElementById("coverGuideBtn").addEventListener("click",function(){openModal(guideModal);});
+  document.getElementById("coverSettingsBtn").addEventListener("click",function(){refreshSettingsUI();openModal(settingsModal);});
+  [guideModal,settingsModal].forEach(function(m){
+    m.addEventListener("click",function(e){if(e.target===m)closeModal(m);});
+    m.querySelector("[data-close]").addEventListener("click",function(){closeModal(m);});
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"){closeModal(guideModal);closeModal(settingsModal);}
+  });
+  document.getElementById("coverCreate").addEventListener("click",function(){
+    beep(880);
+    document.getElementById("coverCreatePanel").classList.toggle("open");
+    document.getElementById("coverJoinPanel").classList.remove("open");
+  });
+  document.getElementById("coverJoin").addEventListener("click",function(){
+    beep(660);
+    document.getElementById("coverJoinPanel").classList.toggle("open");
+    document.getElementById("coverCreatePanel").classList.remove("open");
+    syncFromHome(false);
+  });
+  document.getElementById("coverCreateGo").addEventListener("click",function(){clickOriginal("create");});
+  document.getElementById("coverSoloGo").addEventListener("click",function(){clickOriginal("solo");});
+  document.getElementById("coverJoinGo").addEventListener("click",function(){clickOriginal("join");});
+  document.getElementById("coverCreateAdjust").addEventListener("click",function(){scrollToOriginal("create");});
+  document.getElementById("coverJoinAdjust").addEventListener("click",function(){scrollToOriginal("join");});
+  document.getElementById("coverName").addEventListener("input",function(){syncToHome();hint("");});
+  document.getElementById("coverCode").addEventListener("input",function(){this.value=this.value.toUpperCase();syncToHome();});
+  document.getElementById("coverCode").addEventListener("keydown",function(e){if(e.key==="Enter")clickOriginal("join");});
+  document.getElementById("coverSoundToggle").addEventListener("click",function(){
+    settings.sound=!settings.sound;save();refreshSettingsUI();if(settings.sound)beep(880);
+  });
+  document.getElementById("coverMotionToggle").addEventListener("click",function(){
+    settings.reduceMotion=!settings.reduceMotion;save();applyMotion();refreshSettingsUI();beep(600);
+  });
+  document.getElementById("coverVolume").addEventListener("input",function(){
+    settings.volume=Number(this.value);save();refreshSettingsUI();
+  });
+  document.getElementById("coverVolume").addEventListener("change",function(){beep(880);});
+  document.getElementById("coverThemeToggle").addEventListener("click",function(){
+    beep(700);
+    if(typeof window.uiToggleTheme==="function")window.uiToggleTheme();
+    else{
+      var t=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
+      document.documentElement.setAttribute("data-theme",t);
+      try{localStorage.setItem("bg-theme",t);}catch(e){}
+    }
+  });
+  document.getElementById("coverSettingsGuide").addEventListener("click",function(){
+    closeModal(settingsModal);openModal(guideModal);
+  });
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);
+else mount();
 })();
 </script>
 </body>
