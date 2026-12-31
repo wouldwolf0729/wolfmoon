@@ -767,7 +767,18 @@ padding:5px;box-shadow:var(--shadow)}
 html.cover-reduce-motion *,html.cover-reduce-motion *::before,html.cover-reduce-motion *::after{
  animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important;scroll-behavior:auto!important}
 @media(max-width:480px){#coverHero .cover-icon{width:48px;height:48px;font-size:22px}#coverHero h1.cover-title{margin-top:58px}}
-</style></head>
+</style><style id="cover-fix-v2">
+/* cover-fix-v2: fixed white topbar (~45px, z300) covered the cover icons at top:14px.
+   Move icons fully below it; keep hero exactly one screen tall. */
+#coverHero .cover-icons{top:58px!important;right:14px!important;z-index:5!important}
+#coverHero{min-height:100dvh!important;box-sizing:border-box!important}
+#coverHero .cover-spacer{min-height:24px!important}
+@media(max-height:760px){
+ #coverHero h1.cover-title{margin-top:44px!important;font-size:clamp(42px,10vw,72px)!important}
+ #coverHero .cover-big{padding:13px 20px!important}
+}
+</style>
+</head>
 <body>
 <div class="wrap" id="app"></div>
 <script>
